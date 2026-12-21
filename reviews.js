@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "customerCity": "Lahore",
       "reviewText": "The deep seats are so comfortable. It’s where we end up every evening, long after the tea has gone cold.",
       "rating": 5,
-      "furnitureImage": "/photos/9.jpg",
+      "furnitureImage": "/photos/6.jpg",
       "relatedProductName": "Ivory Corner Sofa"
     },
     {
