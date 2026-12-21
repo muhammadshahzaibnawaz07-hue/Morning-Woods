@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="../photos/favicon.svg"><title>Contact Settings | Morning Woods</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="admin">
+    <aside>
+      <a href="../index.html"><img class="logo" src="../logo.svg" alt="Morning Woods"></a>
+      <a href="../dashboard.html">Overview</a>
+      <a href="admin1.html">Products</a>
+      <a href="admin2.html">Categories</a>
+      <a href="admin3.html">Homepage</a>
+      <a href="admin4.html">About us</a>
+      <a href="admin5.html">Reviews</a>
+      <a href="admin6.html">Media</a>
+      <a href="admin7.html">Messages</a>
+      <a class="active" href="admin8.html" aria-current="page">Contact settings</a>
+    </aside>
+
+    <main>
+      <div class="top">Morning Woods / Admin <a href="../index.html">View website ↗</a></div>
+      <section class="mw-settings">
+        <div class="heading">
+          <div>
+            <small>Website configuration</small>
+            <h2>Contact settings</h2>
+          </div>
+          <b>Owner</b>
+        </div>
+        <p class="mw-settings-intro">Update the public contact information, showroom location, and the image used on the Contact page. Only enter verified business details.</p>
+
+        <form id="mw-contact-settings" class="mw-settings-form">
+          <fieldset>
+            <legend>Reach Morning Woods</legend>
+            <label>Public phone number
+              <input name="phone" type="tel" autocomplete="tel" placeholder="Country code and number">
+            </label>
+            <label>WhatsApp number
+              <input name="whatsapp" type="tel" autocomplete="tel" placeholder="Country code and number">
+            </label>
+            <label>Public email
+              <input name="email" type="email" autocomplete="email" placeholder="Official business email">
+            </label>
+            <label>Showroom address
+              <textarea name="address" rows="2" placeholder="Exact public showroom address"></textarea>
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Social profiles</legend>
+            <label>Instagram URL
+              <input name="instagram" type="url" inputmode="url" placeholder="https://www.instagram.com/...">
+            </label>
+            <label>Facebook URL
+              <input name="facebook" type="url" inputmode="url" placeholder="https://www.facebook.com/...">
+            </label>
+            <label>YouTube URL
+              <input name="youtube" type="url" inputmode="url" placeholder="https://www.youtube.com/...">
+            </label>
+            <label>TikTok URL
+              <input name="tiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/...">
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Showroom map</legend>
+            <label>Map location for the embed
+              <input name="mapsLocation" type="text" placeholder="Verified address, coordinates, or Google Maps embed URL">
+            </label>
+            <label>Google Maps directions URL (optional)
+              <input name="mapsUrl" type="url" inputmode="url" placeholder="https://maps.google.com/...">
+            </label>
+          </fieldset>
+
+          <fieldset class="mw-settings-image">
+            <legend>Contact page image</legend>
+            <img id="mw-contact-image-preview" src="../photos/0.jpg" alt="Current Contact page image preview">
+            <label>Choose a new furniture interior image
+              <input name="image" type="file" accept="image/*">
+            </label>
+            <label class="mw-settings-checkbox">
+              <input name="removeImage" type="checkbox">
+              Restore the original site image
+            </label>
+          </fieldset>
+
+          <div class="mw-settings-actions">
+            <button class="btn" type="submit">Save contact settings</button>
+            <button class="mw-settings-reset" type="button" id="mw-contact-reset">Clear settings</button>
+          </div>
+          <p class="mw-settings-notice" id="mw-contact-status" role="status" aria-live="polite">Settings are stored in this browser only.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="contact-settings.js"></script>
+</body>
+</html>
