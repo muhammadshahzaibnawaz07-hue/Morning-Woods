@@ -16,9 +16,8 @@ updated separately. Files missing from the deployment cannot be recovered from
 the repository. The storefront uses the original prototype stories and local
 photos as a fallback when no published reviews are available.
 
-The reel videos and their poster images live in `media/reels/` and are copied
-into the static build. New review uploads on Vercel are subject to the
-function request size limit.
+The homepage retains the original animated filmstrip and its embedded videos.
+New review uploads on Vercel are subject to the function request size limit.
 
 Run `npm run build` locally to reproduce the public build. Vercel runtime logs can
 help diagnose backend initialization failures.

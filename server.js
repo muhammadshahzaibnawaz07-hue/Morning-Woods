@@ -412,16 +412,11 @@ app.get(["/admin/login", "/admin/login.html"], function (req, res) {
 });
 
 ["pages/about.html", "categories.html", "pages/contact.html", "products.html",
-  "style.css", "site.js", "site-common.css", "logo.svg", "reels.css", "reels.js"].forEach(function (filename) {
+  "style.css", "site.js", "site-common.css", "logo.svg"].forEach(function (filename) {
   app.get("/" + filename, function (req, res) {
     sendPublicFile(res, filename);
   });
 });
-
-app.use("/media/reels", express.static(path.join(root, "media", "reels"), {
-  fallthrough: false,
-  index: false
-}));
 
 app.use("/photos", express.static(path.join(root, "photos"), {
   dotfiles: "deny",

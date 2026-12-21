@@ -14,8 +14,7 @@ const contentTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".png": "image/png",
   ".svg": "image/svg+xml",
-  ".webp": "image/webp",
-  ".mp4": "video/mp4"
+  ".webp": "image/webp"
 };
 const publicFiles = new Map([
   ["/", "index.html"],
@@ -27,14 +26,11 @@ const publicFiles = new Map([
   ["/style.css", "style.css"],
   ["/site.js", "site.js"],
   ["/site-common.css", "site-common.css"],
-  ["/logo.svg", "logo.svg"],
-  ["/reels.js", "reels.js"],
-  ["/reels.css", "reels.css"]
+  ["/logo.svg", "logo.svg"]
 ]);
 
 function resolvePublicFile(urlPath) {
   if (publicFiles.has(urlPath)) return publicFiles.get(urlPath);
-  if (/^\/media\/reels\/reel-[0-4]\.(jpg|mp4)$/.test(urlPath)) return urlPath.slice(1);
   if (/^\/items\/item\d+\.html$/.test(urlPath)) return urlPath.slice(1);
   if (/^\/photos\/[A-Za-z0-9._-]+$/.test(urlPath)) return urlPath.slice(1);
   return null;

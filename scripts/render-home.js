@@ -38,7 +38,9 @@ function renderHome(html) {
     ].join("");
     html = html.slice(0, legacyAdminReviewsStart) + legacyAdminReviews + html.slice(legacyAdminMediaStart);
     html = html.replace("</head>", '<link rel="stylesheet" href="/reviews.css"></head>');
-    html = html.replace("</body>", '<script src="/reviews.js"></script></body>');
+    const bodyEnd = html.lastIndexOf("</body>");
+    if (bodyEnd < 0) throw new Error("Homepage body could not be located.");
+    html = html.slice(0, bodyEnd) + '<script src="/reviews.js"></script>' + html.slice(bodyEnd);
     return html;
 }
 
