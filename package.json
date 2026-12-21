@@ -4,6 +4,7 @@
   "private": true,
   "description": "Owner authentication for the Morning Woods Furniture website",
   "scripts": {
+    "build": "node scripts/build-vercel.js",
     "start": "node server.js",
     "dev": "node server.js",
     "preview": "node preview-server.js",

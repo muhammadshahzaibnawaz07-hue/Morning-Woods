@@ -1,5 +1,21 @@
 # Morning Woods Owner Dashboard
 
+## Vercel deployment
+
+Import this repository with the project root set to this directory. The included
+`vercel.json` builds the public storefront into `public/` and routes remaining
+requests to the Node backend. The storefront can load without a database.
+
+For dashboard and review features, configure the application environment variables
+listed in `.env.example` in Vercel, connect a hosted MySQL database, run the database
+migrations, and create an owner account. Password recovery also needs SMTP settings.
+Use the deployed HTTPS origin for `SITE_ORIGIN`. Review photo uploads currently use
+local disk and need persistent object storage for Vercel Functions before they can
+be used reliably in production.
+
+Run `npm run build` locally to reproduce the public build. Vercel runtime logs can
+help diagnose backend initialization failures.
+
 The public website remains the existing HTML/CSS site. The owner dashboard and database-backed customer reviews are served by the Node.js application; do not deploy the site directory as a static-only website.
 
 ## Requirements
