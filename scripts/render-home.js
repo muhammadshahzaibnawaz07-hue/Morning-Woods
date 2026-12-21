@@ -9,7 +9,7 @@ function renderHome(html) {
     }
     const reviewMarkup = [
       '<section class="mw-reviews" id="customer-reviews" aria-labelledby="mw-reviews-title">',
-      '<div class="mw-reviews__image-panel"><img id="mw-review-image" alt="" loading="lazy">',
+      '<div class="mw-reviews__image-panel"><img id="mw-review-image" src="/photos/9.jpg" alt="Morning Woods furniture" loading="lazy">',
       '<div class="mw-reviews__piece"><span id="mw-review-product-label">Customer story</span>',
       '<strong id="mw-review-product-name"></strong></div></div>',
       '<div class="mw-reviews__content"><p class="mw-reviews__eyebrow" id="mw-reviews-title">What our customers say</p>',

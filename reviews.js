@@ -17,6 +17,32 @@ document.addEventListener("DOMContentLoaded", function () {
   const previous = document.getElementById("mw-review-prev");
   const next = document.getElementById("mw-review-next");
   const section = document.getElementById("customer-reviews");
+  const featuredStories = [
+    {
+      "customerName": "Sara Ahmed",
+      "customerCity": "Lahore",
+      "reviewText": "The deep seats are so comfortable. It’s where we end up every evening, long after the tea has gone cold.",
+      "rating": 5,
+      "furnitureImage": "/photos/9.jpg",
+      "relatedProductName": "Ivory Corner Sofa"
+    },
+    {
+      "customerName": "Ali Khan",
+      "customerCity": "Islamabad",
+      "reviewText": "The chair fits perfectly in my reading corner. Even on a grey day, the light fabric makes the room feel brighter.",
+      "rating": 5,
+      "furnitureImage": "/photos/7.jpg",
+      "relatedProductName": "Loop Lounge Chair"
+    },
+    {
+      "customerName": "Mina Raza",
+      "customerCity": "Karachi",
+      "reviewText": "We wanted a table with space for everyone. Sunday lunch is finally back at our house.",
+      "rating": 5,
+      "furnitureImage": "/photos/12.jpg",
+      "relatedProductName": "Natural Dining Set"
+    }
+  ];
   let reviews = [];
   let index = 0;
 
@@ -33,14 +59,15 @@ document.addEventListener("DOMContentLoaded", function () {
     void section.offsetWidth;
     section.classList.add("is-changing");
 
-    image.src = review.furnitureImage || "/photos/9.jpg";
+    const fallbackImage = (featuredStories.find(function (story) { return story.relatedProductName === review.relatedProductName; }) || featuredStories[0]).furnitureImage;
+    image.onerror = function () {
+      image.onerror = null;
+      image.src = fallbackImage;
+    };
+    image.src = review.furnitureImage || fallbackImage;
     image.alt = review.relatedProductName
       ? review.relatedProductName + " in a Morning Woods interior"
       : "Furniture in a Morning Woods customer interior";
-    image.onerror = function () {
-      image.onerror = null;
-      image.src = "/photos/9.jpg";
-    };
     productLabel.textContent = review.relatedProductName ? "Related piece" : "Customer story";
     productName.textContent = review.relatedProductName || "Made for everyday living";
     quote.textContent = "“" + review.reviewText + "”";
@@ -101,12 +128,12 @@ document.addEventListener("DOMContentLoaded", function () {
           review.rating >= 1 && review.rating <= 5;
       });
       if (!reviews.length) {
-        showEmptyMessage("Our customer stories are being curated.");
-        return;
+        reviews = featuredStories;
       }
       showReview(0);
     })
     .catch(function () {
-      showEmptyMessage("Customer stories are temporarily unavailable.");
+      reviews = featuredStories;
+      showReview(0);
     });
 });

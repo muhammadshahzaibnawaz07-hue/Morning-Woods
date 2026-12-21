@@ -9,9 +9,16 @@ requests to the Node backend. The storefront can load without a database.
 For dashboard and review features, configure the application environment variables
 listed in `.env.example` in Vercel, connect a hosted MySQL database, run the database
 migrations, and create an owner account. Password recovery also needs SMTP settings.
-Use the deployed HTTPS origin for `SITE_ORIGIN`. Review photo uploads currently use
-local disk and need persistent object storage for Vercel Functions before they can
-be used reliably in production.
+Use the deployed HTTPS origin for `SITE_ORIGIN`. Connect a **public Vercel Blob
+store** to the project for new review photo uploads. Existing local
+`/review-media/` files must be copied into the store and their database URLs
+updated separately. Files missing from the deployment cannot be recovered from
+the repository. The storefront uses the original prototype stories and local
+photos as a fallback when no published reviews are available.
+
+The reel videos and their poster images live in `media/reels/` and are copied
+into the static build. New review uploads on Vercel are subject to the
+function request size limit.
 
 Run `npm run build` locally to reproduce the public build. Vercel runtime logs can
 help diagnose backend initialization failures.

@@ -11,7 +11,8 @@ async function build() {
   await fs.mkdir(output, { recursive: true });
   const files = [
     "categories.html", "products.html", "pages/about.html", "pages/contact.html",
-    "style.css", "site-common.css", "site.js", "logo.svg", "reviews.css", "reviews.js"
+    "style.css", "site-common.css", "site.js", "logo.svg", "reviews.css", "reviews.js",
+    "reels.css", "reels.js"
   ];
   for (const directory of ["photos", "items"]) {
     for (const entry of await fs.readdir(path.join(root, directory), { withFileTypes: true })) {
@@ -19,6 +20,9 @@ async function build() {
         files.push(directory + "/" + entry.name);
       }
     }
+  }
+  for (let id = 0; id < 5; id++) {
+    files.push("media/reels/reel-" + id + ".jpg", "media/reels/reel-" + id + ".mp4");
   }
   for (const file of files) {
     const destination = path.join(output, file);

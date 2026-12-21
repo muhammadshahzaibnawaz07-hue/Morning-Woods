@@ -13,6 +13,7 @@ const nodemailer = require("nodemailer");
 const pool = require("./db/connection");
 
 const renderHome = require("./scripts/render-home");
+const reviewMedia = require("./review-media");
 const root = __dirname;
 const production = process.env.NODE_ENV === "production";
 const sessionCookie = production ? "__Host-mwf_session" : "mwf_session";
@@ -156,7 +157,6 @@ async function saveReviewImages(files) {
   const saved = {};
   const createdPaths = [];
   try {
-    await fs.mkdir(reviewUploadDirectory, { recursive: true });
     for (const [field, key] of [["customer_image", "customerImage"], ["furniture_image", "furnitureImage"]]) {
       const file = files && files[field] && files[field][0];
       if (!file) continue;
@@ -167,18 +167,13 @@ async function saveReviewImages(files) {
         throw error;
       }
       const filename = crypto.randomBytes(16).toString("hex") + extension;
-      const filePath = path.join(reviewUploadDirectory, filename);
-      await fs.writeFile(filePath, file.buffer, { flag: "wx", mode: 0o640 });
-      createdPaths.push(filePath);
-      saved[key] = "/review-media/" + filename;
+      const stored = await reviewMedia.save(filename, file.buffer);
+      createdPaths.push(stored.location);
+      saved[key] = stored.url;
     }
     return { images: saved, paths: createdPaths };
   } catch (error) {
-    await Promise.all(createdPaths.map(function (filePath) {
-      return fs.unlink(filePath).catch(function (unlinkError) {
-        if (unlinkError.code !== "ENOENT") throw unlinkError;
-      });
-    }));
+    await Promise.all(createdPaths.map(function (location) { return reviewMedia.remove(location); }));
     throw error;
   }
 }
@@ -417,11 +412,16 @@ app.get(["/admin/login", "/admin/login.html"], function (req, res) {
 });
 
 ["pages/about.html", "categories.html", "pages/contact.html", "products.html",
-  "style.css", "site.js", "site-common.css", "logo.svg"].forEach(function (filename) {
+  "style.css", "site.js", "site-common.css", "logo.svg", "reels.css", "reels.js"].forEach(function (filename) {
   app.get("/" + filename, function (req, res) {
     sendPublicFile(res, filename);
   });
 });
+
+app.use("/media/reels", express.static(path.join(root, "media", "reels"), {
+  fallthrough: false,
+  index: false
+}));
 
 app.use("/photos", express.static(path.join(root, "photos"), {
   dotfiles: "deny",
@@ -767,11 +767,7 @@ app.post("/api/admin/reviews", sameOrigin, requireSession, receiveReviewImages, 
     );
     res.status(201).json({ review: reviewResponse(rows[0], products) });
   } catch (error) {
-    await Promise.all(uploaded.paths.map(function (filePath) {
-      return fs.unlink(filePath).catch(function (unlinkError) {
-        if (unlinkError.code !== "ENOENT") throw unlinkError;
-      });
-    }));
+    await Promise.all(uploaded.paths.map(function (location) { return reviewMedia.remove(location); }));
     throw error;
   }
 }));
@@ -818,11 +814,7 @@ app.put("/api/admin/reviews/:id", sameOrigin, requireSession, receiveReviewImage
     );
     res.json({ review: reviewResponse(rows[0], products) });
   } catch (error) {
-    await Promise.all(uploaded.paths.map(function (filePath) {
-      return fs.unlink(filePath).catch(function (unlinkError) {
-        if (unlinkError.code !== "ENOENT") throw unlinkError;
-      });
-    }));
+    await Promise.all(uploaded.paths.map(function (location) { return reviewMedia.remove(location); }));
     throw error;
   }
 }));
