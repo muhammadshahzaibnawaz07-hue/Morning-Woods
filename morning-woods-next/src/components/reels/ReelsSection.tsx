@@ -1,0 +1,247 @@
+"use client";
+
+import { useCallback, useEffect, useRef } from "react";
+
+const VIEWER_ORDER = [0, 1, 3, 2, 4];
+
+/**
+ * "Inside Morning Woods" reels. The prototype renders a self-contained
+ * filmstrip iframe (public/reels/filmstrip.html, extracted from index.html)
+ * and opens the #viewer dialog when the iframe posts a "watch" message.
+ */
+export default function ReelsSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const visibleRef = useRef(true);
+  const viewerRef = useRef<HTMLDialogElement>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLButtonElement>(null);
+
+  const sendControls = useCallback(() => {
+    const frame = iframeRef.current;
+    if (!frame) return;
+    const paused = !visibleRef.current || document.hidden;
+    frame.contentWindow?.postMessage(
+      { type: "character-carousel-controls", controls: { speed: 1, scale: 1, paused } },
+      "*"
+    );
+  }, []);
+
+  // Pause the filmstrip when it leaves the viewport or the tab is hidden.
+  useEffect(() => {
+    const frame = iframeRef.current;
+    if (!frame) return;
+    const observer =
+      "IntersectionObserver" in window
+        ? new IntersectionObserver(([entry]) => {
+            visibleRef.current = Boolean(entry?.isIntersecting);
+            sendControls();
+          })
+        : null;
+    observer?.observe(frame);
+    const onVisibility = () => sendControls();
+    document.addEventListener("visibilitychange", onVisibility);
+    frame.addEventListener("load", sendControls);
+    sendControls();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      frame.removeEventListener("load", sendControls);
+    };
+  }, [sendControls]);
+
+  // Viewer dialog and remote controls, from the prototype inline script.
+  useEffect(() => {
+    const d = viewerRef.current;
+    const v = playerRef.current;
+    const sound = audioRef.current;
+    const section = sectionRef.current;
+    if (!d || !v || !sound || !section) return;
+
+    let clips: string[] | null = null;
+    let index = 0;
+    let last = 0;
+    let touchStart = 0;
+
+    function frameWindow() {
+      return iframeRef.current?.contentWindow || null;
+    }
+
+    function play(direction: number) {
+      if (!clips) return;
+      index = (index + direction + clips.length) % clips.length;
+      v!.src = clips[index];
+      if (direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        v!.animate(
+          [{ transform: "translateY(" + direction * 100 + "%)" }, { transform: "translateY(0)" }],
+          { duration: 420, easing: "ease-out" }
+        );
+      }
+      v!.play().catch((error: DOMException) => {
+        if (error.name === "NotAllowedError") {
+          v!.muted = true;
+          sound!.textContent = "Unmute";
+          v!.play().catch(() => {});
+        }
+      });
+    }
+
+    function step(direction: number) {
+      if (Date.now() - last < 580) return;
+      last = Date.now();
+      play(direction);
+    }
+
+    function onMessage(event: MessageEvent) {
+      if (event.source !== frameWindow() || event.data?.type !== "watch" || d!.open) return;
+      const incoming = event.data.clips as string[];
+      clips = VIEWER_ORDER.map((n) => incoming[n]);
+      index = clips.indexOf(incoming[event.data.index]);
+      d!.showModal();
+      v!.muted = false;
+      sound!.textContent = "Mute";
+      play(0);
+    }
+
+    function onWheel(event: WheelEvent) {
+      if (!d!.open) return;
+      event.preventDefault();
+      if (Math.abs(event.deltaY) > 4) step(Math.sign(event.deltaY));
+    }
+    function onTouchStart(event: TouchEvent) {
+      touchStart = event.touches[0].clientY;
+    }
+    function onTouchEnd(event: TouchEvent) {
+      const dy = touchStart - event.changedTouches[0].clientY;
+      if (Math.abs(dy) > 38) step(Math.sign(dy));
+    }
+    function onEnded() {
+      play(1);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        step(event.key === "ArrowDown" ? 1 : -1);
+      }
+    }
+    function onSound() {
+      v!.muted = !v!.muted;
+      sound!.textContent = v!.muted ? "Unmute" : "Mute";
+      v!.play().catch(() => {});
+    }
+    function onDismiss() {
+      d!.close();
+    }
+    function onBackdrop(event: MouseEvent) {
+      if (event.target === d) d!.close();
+    }
+    function onClose() {
+      v!.pause();
+      v!.removeAttribute("src");
+      v!.load();
+      frameWindow()?.postMessage({ type: "resume", clip: VIEWER_ORDER[index] }, "*");
+      clips = null;
+    }
+
+    const remoteButtons = Array.from(section.querySelectorAll<HTMLButtonElement>(".remote button"));
+    const remoteHandlers = remoteButtons.map((button, i) => {
+      const handler = () => frameWindow()?.postMessage({ type: "step", delta: i ? 1 : -1 }, "*");
+      button.addEventListener("click", handler);
+      return handler;
+    });
+    const steps = Array.from(d.querySelectorAll<HTMLButtonElement>(".step"));
+    const stepHandlers = steps.map((button, i) => {
+      const handler = () => step(i ? 1 : -1);
+      button.addEventListener("click", handler);
+      return handler;
+    });
+
+    window.addEventListener("message", onMessage);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+    v.addEventListener("touchstart", onTouchStart, { passive: true });
+    v.addEventListener("touchend", onTouchEnd);
+    v.addEventListener("ended", onEnded);
+    sound.addEventListener("click", onSound);
+    d.addEventListener("click", onBackdrop);
+    d.addEventListener("close", onClose);
+    const dismiss = d.querySelector<HTMLButtonElement>("#dismiss");
+    dismiss?.addEventListener("click", onDismiss);
+    const keyHandler = (event: KeyboardEvent) => onKeyDown(event);
+    d.addEventListener("keydown", keyHandler);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+      v.removeEventListener("touchstart", onTouchStart);
+      v.removeEventListener("touchend", onTouchEnd);
+      v.removeEventListener("ended", onEnded);
+      sound.removeEventListener("click", onSound);
+      d.removeEventListener("click", onBackdrop);
+      d.removeEventListener("close", onClose);
+      dismiss?.removeEventListener("click", onDismiss);
+      d.removeEventListener("keydown", keyHandler);
+      remoteButtons.forEach((button, i) => button.removeEventListener("click", remoteHandlers[i]));
+      steps.forEach((button, i) => button.removeEventListener("click", stepHandlers[i]));
+    };
+  }, []);
+
+  return (
+    <>
+      <section ref={sectionRef}>
+        <h2>Inside Morning Woods</h2>
+        <div id="reels">
+          <div className="shader-frame">
+            <div
+              className="threeui-background character-carousel character-carousel--filmstrip"
+              style={{ background: "#d8c9ad", pointerEvents: "auto" }}
+            >
+              <iframe
+                ref={iframeRef}
+                title="Interactive character filmstrip"
+                src="/reels/filmstrip.html"
+                style={{
+                  position: "absolute",
+                  inset: 0,
+                  display: "block",
+                  width: "100%",
+                  height: "100%",
+                  border: 0,
+                  background: "#d8c9ad",
+                  opacity: 1,
+                  filter: "hue-rotate(0deg) saturate(1) brightness(1)"
+                }}
+              />
+            </div>
+          </div>
+        </div>
+        <div className="remote">
+          <button type="button" aria-label="Previous reel">
+            ←
+          </button>{" "}
+          Open a reel to watch with sound{" "}
+          <button type="button" aria-label="Next reel">
+            →
+          </button>
+        </div>
+      </section>
+
+      <dialog id="viewer" ref={viewerRef} aria-label="Furniture reels">
+        <video ref={playerRef} playsInline />
+        <button id="dismiss" type="button" aria-label="Close">
+          ×
+        </button>
+        <button className="step" type="button" aria-label="Previous reel">
+          ↑
+        </button>
+        <button className="step" type="button" aria-label="Next reel">
+          ↓
+        </button>
+        <button id="audioToggle" ref={audioRef} type="button">
+          Mute
+        </button>
+      </dialog>
+    </>
+  );
+}
