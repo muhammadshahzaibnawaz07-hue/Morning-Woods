@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +10,7 @@
   <link rel="icon" href="/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/login.css">
 </head>
+
 <body class="owner-login">
   <main class="login-shell">
     <section class="brand-panel" aria-label="Morning Woods Furniture">
@@ -36,16 +38,22 @@
 
           <form id="login-form" autocomplete="off" novalidate>
             <label class="field-label" for="login-email">Email address</label>
-            <input class="text-field" id="login-email" name="email" type="email" autocomplete="off" inputmode="email" placeholder="Enter your registered email" maxlength="254" required>
+            <input class="text-field" id="login-email" name="email" type="email" autocomplete="off" inputmode="email"
+              placeholder="Enter your registered email" maxlength="254" required>
 
             <div class="field-heading">
               <label class="field-label" for="login-password">Password</label>
               <button class="text-button" type="button" data-screen-link="forgot">Forgot password?</button>
             </div>
             <div class="password-control">
-              <input class="text-field" id="login-password" name="password" type="password" autocomplete="off" placeholder="Enter your password" maxlength="128" required>
-              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="login-password">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <input class="text-field" id="login-password" name="password" type="password" autocomplete="off"
+                placeholder="Enter your password" maxlength="128" required>
+              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false"
+                data-password-toggle="login-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
               </button>
             </div>
 
@@ -59,13 +67,16 @@
         </section>
 
         <section class="auth-screen" data-screen="forgot" aria-labelledby="forgot-title" hidden>
-          <button class="back-button" type="button" data-screen-link="login"><span aria-hidden="true">←</span> Back to login</button>
+          <button class="back-button" type="button" data-screen-link="login"><span aria-hidden="true">←</span> Back to
+            login</button>
           <p class="form-kicker">Account recovery</p>
           <h2 id="forgot-title" tabindex="-1">Forgot Your Password?</h2>
-          <p class="form-description">Enter your registered owner email address. We will send you a verification code to reset your password.</p>
+          <p class="form-description">Enter your registered owner email address. We will send you a verification code to
+            reset your password.</p>
           <form id="forgot-form" autocomplete="off" novalidate>
             <label class="field-label" for="forgot-email">Registered email address</label>
-            <input class="text-field" id="forgot-email" type="email" autocomplete="off" inputmode="email" placeholder="Enter your registered email" maxlength="254" required>
+            <input class="text-field" id="forgot-email" type="email" autocomplete="off" inputmode="email"
+              placeholder="Enter your registered email" maxlength="254" required>
             <p class="form-message" data-message="forgot" role="status" aria-live="polite"></p>
             <button class="primary-button" type="submit">
               <span data-button-label>Send Verification Code</span>
@@ -75,13 +86,16 @@
         </section>
 
         <section class="auth-screen" data-screen="otp" aria-labelledby="otp-title" hidden>
-          <button class="back-button" type="button" data-screen-link="forgot"><span aria-hidden="true">←</span> Change email address</button>
+          <button class="back-button" type="button" data-screen-link="forgot"><span aria-hidden="true">←</span> Change
+            email address</button>
           <p class="form-kicker">Email verification</p>
           <h2 id="otp-title" tabindex="-1">Enter your code</h2>
-          <p class="form-description">If this email belongs to an active owner account, a six-digit code has been sent. The code expires in <span id="otp-countdown">10:00</span>.</p>
+          <p class="form-description">If this email belongs to an active owner account, a six-digit code has been sent.
+            The code expires in <span id="otp-countdown">10:00</span>.</p>
           <form id="otp-form" autocomplete="off" novalidate>
             <div class="otp-fields" role="group" aria-label="Six-digit verification code">
-              <input aria-label="Digit 1" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" required>
+              <input aria-label="Digit 1" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*"
+                maxlength="6" required>
               <input aria-label="Digit 2" inputmode="numeric" pattern="[0-9]*" maxlength="1" required>
               <input aria-label="Digit 3" inputmode="numeric" pattern="[0-9]*" maxlength="1" required>
               <input aria-label="Digit 4" inputmode="numeric" pattern="[0-9]*" maxlength="1" required>
@@ -108,9 +122,14 @@
           <form id="reset-form" autocomplete="off" novalidate>
             <label class="field-label" for="new-password">New password</label>
             <div class="password-control">
-              <input class="text-field" id="new-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="At least 12 characters" required>
-              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="new-password">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <input class="text-field" id="new-password" type="password" autocomplete="new-password" minlength="12"
+                maxlength="128" placeholder="At least 12 characters" required>
+              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false"
+                data-password-toggle="new-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
               </button>
             </div>
             <div class="strength-meter" aria-label="Password strength"><span id="strength-meter-bar"></span></div>
@@ -118,9 +137,14 @@
 
             <label class="field-label" for="confirm-password">Confirm new password</label>
             <div class="password-control">
-              <input class="text-field" id="confirm-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" placeholder="Enter the new password again" required>
-              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false" data-password-toggle="confirm-password">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <input class="text-field" id="confirm-password" type="password" autocomplete="new-password" minlength="12"
+                maxlength="128" placeholder="Enter the new password again" required>
+              <button class="visibility-button" type="button" aria-label="Show password" aria-pressed="false"
+                data-password-toggle="confirm-password">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
               </button>
             </div>
             <p class="form-message" data-message="reset" role="status" aria-live="polite"></p>
@@ -135,7 +159,8 @@
           <div class="success-mark" aria-hidden="true">✓</div>
           <p class="form-kicker">Recovery complete</p>
           <h2 id="success-title" tabindex="-1">Password updated</h2>
-          <p class="form-description">Your password has been reset successfully. Previous admin sessions have been signed out.</p>
+          <p class="form-description">Your password has been reset successfully. Previous admin sessions have been
+            signed out.</p>
           <button class="primary-button" type="button" data-screen-link="login">Return to Login</button>
         </section>
       </div>
@@ -145,4 +170,5 @@
   </main>
   <script src="/login.js" defer></script>
 </body>
+
 </html>

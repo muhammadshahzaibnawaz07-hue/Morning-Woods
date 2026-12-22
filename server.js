@@ -410,6 +410,9 @@ app.get("/login.js", function (req, res) {
 app.get(["/admin/login", "/admin/login.html"], function (req, res) {
   res.redirect(302, "/login.html");
 });
+app.get("/admin.html", function (req, res) {
+  res.redirect(302, "/admin/dashboard");
+});
 
 ["pages/about.html", "categories.html", "pages/contact.html", "products.html",
   "style.css", "site.js", "site-common.css", "logo.svg"].forEach(function (filename) {
@@ -843,19 +846,12 @@ async function sendHome(req, res, next) {
 async function sendDashboard(req, res, next) {
   try {
     let html = await fs.readFile(path.join(root, "dashboard.html"), "utf8");
-    const legacyGuard = "document.addEventListener('DOMContentLoaded', function() { const isLoggedIn = localStorage.getItem('adminLoggedIn'); if(!isLoggedIn) { showLoginPage(); } else { initDashboard(); } });";
-    const secureGuard = "document.addEventListener('DOMContentLoaded', function() { fetch('/api/auth/session', { credentials: 'same-origin' }).then(function(response) { if (!response.ok) { window.location.replace('/login.html'); return; } initDashboard(); }).catch(function() { window.location.replace('/login.html'); }); });";
-    if (!html.includes(legacyGuard)) {
-      throw new Error("Dashboard contains an unexpected legacy login guard.");
+    const secureGuard = "document.addEventListener('DOMContentLoaded', function () { fetch('/api/auth/session', { credentials: 'same-origin' }).then(function(response) { if (!response.ok) { window.location.replace('/login.html'); return; } initDashboard(); }).catch(function() { window.location.replace('/login.html'); }); });";
+    if (!html.includes(secureGuard)) {
+      throw new Error("Dashboard does not contain the secure session guard.");
     }
-    html = html.replace(legacyGuard, secureGuard);
-    const legacyReviewStats = "totalReviews: 8, publishedReviews: 6";
-    if (!html.includes(legacyReviewStats)) {
-      throw new Error("Dashboard review statistics could not be located.");
-    }
-    html = html.replace(legacyReviewStats, "totalReviews: 0, publishedReviews: 0");
     const oldReviewsScript = html.indexOf("// Reviews data");
-    const mediaScript = html.indexOf("// === Media Module ====", oldReviewsScript);
+    const mediaScript = html.indexOf("// === Media Module ===", oldReviewsScript);
     if (oldReviewsScript < 0 || mediaScript < 0) {
       throw new Error("Dashboard review module could not be located.");
     }
@@ -917,6 +913,9 @@ app.get(["/reviews.css", "/reviews.js", "/reviews-admin.css", "/reviews-admin.js
 app.get(["/dashboard", "/dashboard.html", "/admin/dashboard"], sendDashboard);
 app.get("/admin-dashboard-auth.js", function (req, res) {
   sendPublicFile(res, "admin-dashboard-auth.js");
+});
+app.get("/admin-dashboard.css", function (req, res) {
+  sendPublicFile(res, "admin-dashboard.css");
 });
 app.get("/admin", function (req, res) {
   res.redirect(302, "/admin/dashboard");
