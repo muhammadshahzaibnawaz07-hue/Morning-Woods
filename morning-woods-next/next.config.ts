@@ -1,15 +1,16 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  images: {
-    // Local prototype photos stay in /public/photos. Remote hosts are added
-    // when ImgBB / Supabase storage is connected.
-    remotePatterns: [
-      { protocol: "https", hostname: "i.ibb.co" },
-      { protocol: "https", hostname: "*.ibb.co" }
-    ]
-  }
-};
-
-export default nextConfig;
+export default function nextConfig(phase: string): NextConfig {
+  return {
+    // Keep development modules separate from production build output.
+    distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+    reactStrictMode: true,
+    images: {
+      remotePatterns: [
+        { protocol: "https", hostname: "i.ibb.co" },
+        { protocol: "https", hostname: "*.ibb.co" }
+      ]
+    }
+  };
+}
