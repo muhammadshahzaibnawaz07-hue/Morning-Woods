@@ -2,19 +2,16 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { tourEnd, tourGifFrames, tourHdFrames, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
+import { tourEnd, tourHdFrames, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
 import { defaultSettings, whatsappLink } from "@/lib/data/site";
 
-const MARKS = [0, 0.105, 0.17, 0.24, 0.31, 0.425, 0.54, 0.66, 0.775, 0.88, 1];
+const MARKS = [0, 0.105, 0.17, 0.24, 0.35, 0.47, 0.59, 0.71, 0.82, 1];
 const ANCHORS: [number, number][] = [
   [47, 56], [50, 52], [55, 61], [50, 59], [26, 69],
-  [48, 60], [50, 61], [68, 64], [26, 70], [50, 58]
+  [48, 60], [50, 61], [68, 64], [50, 58]
 ];
 // Only these five product stops display banners. Other frames carry the opening and closing transitions.
-const HD_BANNER_FRAMES = [4, 5, 6, 7, 8] as const;
-const STOPS: [number, number, number][] = [
-  [0, 4, -1], [6, 11, 0], [11, 14, 1], [14, 20, 2], [20, 25, 3], [25, 29, 4]
-];
+const HD_BANNER_FRAMES = [3, 4, 5, 6, 7] as const;
 
 function smooth(x: number): number {
   const v = Math.max(0, Math.min(1, x));
@@ -35,13 +32,10 @@ export default function HouseTour() {
     const q = <T extends Element>(selector: string) => root.querySelector<T>(selector) || document.querySelector<T>(selector);
     const house = q<HTMLElement>("#house");
     const copy = q<HTMLElement>("#tourCopy");
-    const gallery = q<HTMLElement>("#originals");
     const clearTour = q<HTMLElement>("#clearTour");
-    const toggle = q<HTMLButtonElement>("#switchTour");
     const bar = q<HTMLElement>("#tourBar");
-    if (!house || !copy || !gallery || !clearTour || !toggle || !bar) return;
+    if (!house || !copy || !clearTour || !bar) return;
 
-    const frames = Array.from(gallery.children) as HTMLImageElement[];
     const photos = Array.from(clearTour.children) as HTMLImageElement[];
     const dlg = q<HTMLDialogElement>("#tourInfo");
     const headerOffset = () => (document.querySelector("header") as HTMLElement | null)?.offsetHeight || 0;
@@ -108,9 +102,7 @@ export default function HouseTour() {
     }
 
     house.classList.add("activeTour");
-    let original = false;
     let raf = 0;
-    let shown = -1;
     let previousProgress = -1;
 
     function frame() {
@@ -132,17 +124,6 @@ export default function HouseTour() {
       let finish = 0;
       let reverse = false;
 
-      if (original) {
-        const index = Math.round(t);
-        if (index !== shown) {
-          if (shown >= 0 && frames[shown]) frames[shown].style.opacity = "0";
-          if (frames[index]) frames[index].style.opacity = "1";
-          shown = index;
-        }
-        stop = STOPS.find(([a, b]) => a <= t && t < b);
-        reverse = (t >= 6 && t < 11) || (t >= 25 && t < 29);
-        finish = smooth((t - 31) / 3);
-      } else {
         let n = 0;
         for (let i = MARKS.length - 1; i >= 0; i--) {
           if (MARKS[i] <= p) {
@@ -162,15 +143,14 @@ export default function HouseTour() {
           im.style.transformOrigin = x + "% " + y + "%";
           im.style.transform = quiet
             ? "none"
-            : "scale(" + (k === 9 ? 1.12 - 0.12 * smooth(v) : 1 + smooth(v) * (k < 3 ? 0.18 : 0.075)) + ")";
+            : "scale(" + (k === MARKS.length - 1 ? 1.12 - 0.12 * smooth(v) : 1 + smooth(v) * (k < 3 ? 0.18 : 0.075)) + ")";
           im.style.clipPath = k === n ? "none" : "inset(0 " + (100 - edge * 100) + "% 0 0)";
         });
         const bannerIndex = HD_BANNER_FRAMES.findIndex((frameIndex) => frameIndex === n);
         if (n === 0 || bannerIndex >= 0) stop = [n ? 0 : -2, 3.2, bannerIndex];
         t = u * 4;
-        reverse = n === 4 || n === 8;
-        finish = n === 9 ? smooth((u - 0.22) / 0.62) : 0;
-      }
+        reverse = n === 3 || n === 7;
+        finish = n === MARKS.length - 1 ? smooth((u - 0.22) / 0.62) : 0;
 
       let f = 0;
       if (stop) {
@@ -190,33 +170,14 @@ export default function HouseTour() {
       bar!.style.transform = "scaleX(" + p + ")";
     }
 
-    function onToggle() {
-      previousProgress = -1;
-      original = !original;
-      if (original) {
-        frames.forEach((im) => {
-          if (im.dataset.src) {
-            im.src = im.dataset.src;
-            delete im.dataset.src;
-          }
-        });
-      }
-      gallery!.hidden = !original;
-      clearTour!.hidden = original;
-      toggle!.textContent = original ? "Show HD tour" : "Original GIF";
-      frame();
-    }
-
     function schedule() {
       if (!raf) raf = requestAnimationFrame(frame);
     }
 
-    const legacyFrames = frames.slice();
     const viewBtn = copy.querySelector("button");
     viewBtn?.addEventListener("click", onViewDetails);
     const dialogClose = dlg?.querySelector(".close");
     dialogClose?.addEventListener("click", onCloseDialog);
-    toggle.addEventListener("click", onToggle);
     const events: (keyof WindowEventMap)[] = ["scroll", "resize", "hashchange", "pageshow", "load"];
     events.forEach((event) => window.addEventListener(event, schedule, { passive: true }));
     frame();
@@ -226,12 +187,7 @@ export default function HouseTour() {
       events.forEach((event) => window.removeEventListener(event, schedule));
       viewBtn?.removeEventListener("click", onViewDetails);
       dialogClose?.removeEventListener("click", onCloseDialog);
-      toggle.removeEventListener("click", onToggle);
       house.classList.remove("activeTour");
-      // Restore initial frame sources if the tour is switched to GIF mode.
-      legacyFrames.forEach((im, index) => {
-        if (im.dataset.src) im.src = tourGifFrames[index] || im.src;
-      });
     };
   }, []);
 
@@ -255,11 +211,6 @@ export default function HouseTour() {
               <img key={index} alt="" src={frame.src} />
             ))}
           </div>
-          <div hidden id="originals" aria-hidden="true">
-            {tourGifFrames.map((src, index) => (
-              <img key={index} alt="" data-src={src} />
-            ))}
-          </div>
           <div id="tourCopy">
             <small>{tourIntro.category}</small>
             <h1>{tourIntro.name}</h1>
@@ -274,7 +225,6 @@ export default function HouseTour() {
           </div>
           <div id="tourNav">
             <span>Scroll to explore ↓</span>
-            <button id="switchTour">Original GIF</button>
             <a href="#track" onClick={onSkipTour}>
               Skip tour ↓
             </a>

@@ -15,19 +15,19 @@ export interface TourSlide {
 
 /** The five pieces highlighted by the scroll house tour. */
 const tourIds: { slug: string; productId: number }[] = [
+  { slug: "item11", productId: 11 },
   { slug: "item0", productId: 0 },
   { slug: "item3", productId: 3 },
   { slug: "item5", productId: 5 },
   { slug: "item8", productId: 8 },
-  { slug: "item7", productId: 7 }
 ];
 
 const colorByProduct: Record<number, string> = {
+  11: "Cream",
   0: "Ivory",
   3: "Walnut brown",
   5: "Natural",
   8: "Cream",
-  7: "Ivory"
 };
 
 export const tourIntro = {
@@ -68,7 +68,6 @@ export const tourHdFrames: { src: string; photo: boolean }[] = [
   { src: "/photos/embed/photos4.jpg", photo: true },
   { src: "/photos/embed/photos12.jpg", photo: true },
   { src: "/photos/embed/photos10.jpg", photo: true },
-  { src: "/photos/embed/photos7.jpg", photo: true },
   { src: tourAssets.clearTour[3], photo: false }
 ];
 
