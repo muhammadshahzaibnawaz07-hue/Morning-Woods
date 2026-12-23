@@ -10,6 +10,8 @@ const ANCHORS: [number, number][] = [
   [47, 56], [50, 52], [55, 61], [50, 59], [26, 69],
   [48, 60], [50, 61], [68, 64], [26, 70], [50, 58]
 ];
+// Only these five product stops display banners. Other frames carry the opening and closing transitions.
+const HD_BANNER_FRAMES = [4, 5, 6, 7, 8] as const;
 const STOPS: [number, number, number][] = [
   [0, 4, -1], [6, 11, 0], [11, 14, 1], [14, 20, 2], [20, 25, 3], [25, 29, 4]
 ];
@@ -148,7 +150,7 @@ export default function HouseTour() {
             break;
           }
         }
-        const u = (p - MARKS[n]) / (MARKS[n + 1] - MARKS[n]);
+        const u = n === MARKS.length - 1 ? 1 : (p - MARKS[n]) / (MARKS[n + 1] - MARKS[n]);
         const edge = quiet ? 0 : smooth((u - 0.75) / 0.25);
         photos.forEach((im, k) => {
           const visible = k === n || (k === n + 1 && edge > 0);
@@ -163,7 +165,8 @@ export default function HouseTour() {
             : "scale(" + (k === 9 ? 1.12 - 0.12 * smooth(v) : 1 + smooth(v) * (k < 3 ? 0.18 : 0.075)) + ")";
           im.style.clipPath = k === n ? "none" : "inset(0 " + (100 - edge * 100) + "% 0 0)";
         });
-        if (n === 0 || (n >= 4 && n <= 8)) stop = [n ? 0 : -2, 3.2, n === 0 ? -1 : n - 4];
+        const bannerIndex = HD_BANNER_FRAMES.findIndex((frameIndex) => frameIndex === n);
+        if (n === 0 || bannerIndex >= 0) stop = [n ? 0 : -2, 3.2, bannerIndex];
         t = u * 4;
         reverse = n === 4 || n === 8;
         finish = n === 9 ? smooth((u - 0.22) / 0.62) : 0;
