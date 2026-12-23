@@ -6,7 +6,7 @@ import { tourPhotos, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
 import { defaultSettings, whatsappLink } from "@/lib/data/site";
 
 const ANCHORS: [number, number][] = [
-  [50, 59], [26, 69], [48, 60], [50, 61], [68, 64]
+  [47, 56], [50, 59], [26, 69], [48, 60], [50, 61]
 ];
 
 function smooth(x: number): number {
@@ -132,14 +132,14 @@ export default function HouseTour() {
         im.style.clipPath = k === index ? "none" : "inset(0 " + (100 - edge * 100) + "% 0 0)";
       });
 
-      const intro = index === 0 && local < 0.18;
-      const banner = intro ? -1 : index;
+      const intro = index === 0;
+      const banner = index - 1;
       if (current !== banner) show(banner);
       const f = quiet ? 1 - finish : Math.min(
-        intro ? 1 : index === 0 ? smooth((local - 0.18) / 0.08) : smooth(local / 0.15),
+        intro ? 1 : smooth(local / 0.15),
         1 - smooth((local - (index === tourPhotos.length - 1 ? 0.72 : 0.82)) / 0.18)
       );
-      const reverse = index === 0 || index === 4;
+      const reverse = index === 1 || index === 4;
       house!.classList.toggle("reverse", reverse);
       copy!.inert = f < 0.35;
       copy!.style.opacity = String(f);
