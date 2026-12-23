@@ -170,3 +170,11 @@ main .contact-page,.mw-product[open]{grid-template-columns:1fr}
 .mw-product p{margin:14px 0}
 .site-footer-bottom{padding-inline:0 48px;text-align:left}
 }
+
+/* Keep the site navigation in the viewport during page scrolling. */
+body{overflow-x:clip}
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+}
