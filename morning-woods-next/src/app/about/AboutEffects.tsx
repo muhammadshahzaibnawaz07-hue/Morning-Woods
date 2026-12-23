@@ -9,8 +9,7 @@ const REVEAL_SELECTOR = [
   ".about-promise-heading",
   ".about-value",
   ".about-faq-heading",
-  ".about-faq .about-accordion",
-  ".about-cta > div"
+  ".about-faq .about-accordion"
 ].join(", ");
 
 /**

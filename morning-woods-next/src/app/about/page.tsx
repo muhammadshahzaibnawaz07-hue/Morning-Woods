@@ -197,24 +197,6 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="about-cta about-section" aria-labelledby="cta-title">
-          <div>
-            <p className="about-eyebrow">A home, made yours</p>
-            <h2 id="cta-title">Let’s Create a Home You’ll Love</h2>
-            <p>
-              Discover thoughtfully designed furniture that brings comfort, elegance, and character to
-              your everyday spaces.
-            </p>
-          </div>
-          <div className="about-cta-actions">
-            <Link className="about-button" href="/products">
-              Explore Our Collection <span aria-hidden="true">↗</span>
-            </Link>
-            <Link className="about-text-link" href="/contact">
-              Get in Touch <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </section>
       </main>
 
       <SiteFooter settings={settings} />
