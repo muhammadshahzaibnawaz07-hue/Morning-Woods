@@ -2,16 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { tourEnd, tourHdFrames, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
+import { tourPhotos, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
 import { defaultSettings, whatsappLink } from "@/lib/data/site";
 
-const MARKS = [0, 0.105, 0.17, 0.24, 0.35, 0.47, 0.59, 0.71, 0.82, 1];
 const ANCHORS: [number, number][] = [
-  [47, 56], [50, 52], [55, 61], [50, 59], [26, 69],
-  [48, 60], [50, 61], [68, 64], [50, 58]
+  [50, 59], [26, 69], [48, 60], [50, 61], [68, 64]
 ];
-// Only these five product stops display banners. Other frames carry the opening and closing transitions.
-const HD_BANNER_FRAMES = [3, 4, 5, 6, 7] as const;
 
 function smooth(x: number): number {
   const v = Math.max(0, Math.min(1, x));
@@ -44,7 +40,7 @@ export default function HouseTour() {
     let current = -1;
     function show(i: number) {
       current = i;
-      const p = tourItems[i] || (i < 0 ? tourIntro : tourEnd);
+      const p = tourItems[i] || tourIntro;
       const item = p as { category: string; name: string; description: string; material?: string; dimensions?: string };
       const small = copy!.querySelector("small");
       const h1 = copy!.querySelector("h1");
@@ -119,45 +115,31 @@ export default function HouseTour() {
       if (previousProgress === p) return;
       previousProgress = p;
       const quiet = reducedMotion.matches;
-      let t = Math.min(34, p * 36);
-      let stop: [number, number, number] | undefined;
-      let finish = 0;
-      let reverse = false;
+      const position = Math.min(p * tourPhotos.length, tourPhotos.length);
+      const index = Math.min(Math.floor(position), tourPhotos.length - 1);
+      const local = Math.min(1, position - index);
+      const edge = quiet || index === tourPhotos.length - 1 ? 0 : smooth((local - 0.75) / 0.25);
+      const finish = index === tourPhotos.length - 1 ? smooth((local - 0.72) / 0.28) : 0;
 
-        let n = 0;
-        for (let i = MARKS.length - 1; i >= 0; i--) {
-          if (MARKS[i] <= p) {
-            n = i;
-            break;
-          }
-        }
-        const u = n === MARKS.length - 1 ? 1 : (p - MARKS[n]) / (MARKS[n + 1] - MARKS[n]);
-        const edge = quiet ? 0 : smooth((u - 0.75) / 0.25);
-        photos.forEach((im, k) => {
-          const visible = k === n || (k === n + 1 && edge > 0);
-          im.style.visibility = visible ? "visible" : "hidden";
-          if (!visible) return;
-          const [x, y] = ANCHORS[k];
-          const v = k === n ? u : 0;
-          im.style.objectPosition = x + "% " + y + "%";
-          im.style.transformOrigin = x + "% " + y + "%";
-          im.style.transform = quiet
-            ? "none"
-            : "scale(" + (k === MARKS.length - 1 ? 1.12 - 0.12 * smooth(v) : 1 + smooth(v) * (k < 3 ? 0.18 : 0.075)) + ")";
-          im.style.clipPath = k === n ? "none" : "inset(0 " + (100 - edge * 100) + "% 0 0)";
-        });
-        const bannerIndex = HD_BANNER_FRAMES.findIndex((frameIndex) => frameIndex === n);
-        if (n === 0 || bannerIndex >= 0) stop = [n ? 0 : -2, 3.2, bannerIndex];
-        t = u * 4;
-        reverse = n === 3 || n === 7;
-        finish = n === MARKS.length - 1 ? smooth((u - 0.22) / 0.62) : 0;
+      photos.forEach((im, k) => {
+        const visible = k === index || (k === index + 1 && edge > 0);
+        im.style.visibility = visible ? "visible" : "hidden";
+        if (!visible) return;
+        const [x, y] = ANCHORS[k];
+        im.style.objectPosition = x + "% " + y + "%";
+        im.style.transformOrigin = x + "% " + y + "%";
+        im.style.transform = quiet ? "none" : "scale(" + (1 + smooth(k === index ? local : 0) * 0.075) + ")";
+        im.style.clipPath = k === index ? "none" : "inset(0 " + (100 - edge * 100) + "% 0 0)";
+      });
 
-      let f = 0;
-      if (stop) {
-        const [a, b, i] = stop;
-        if (current !== i) show(i);
-        f = quiet ? 1 : Math.min(a < 0 || p === 0 ? 1 : smooth((t - a) / 0.72), smooth((b - t) / 0.72));
-      }
+      const intro = index === 0 && local < 0.18;
+      const banner = intro ? -1 : index;
+      if (current !== banner) show(banner);
+      const f = quiet ? 1 - finish : Math.min(
+        intro ? 1 : index === 0 ? smooth((local - 0.18) / 0.08) : smooth(local / 0.15),
+        1 - smooth((local - (index === tourPhotos.length - 1 ? 0.72 : 0.82)) / 0.18)
+      );
+      const reverse = index === 0 || index === 4;
       house!.classList.toggle("reverse", reverse);
       copy!.inert = f < 0.35;
       copy!.style.opacity = String(f);
@@ -207,8 +189,8 @@ export default function HouseTour() {
       <div id="house" ref={rootRef}>
         <div className="tourPin">
           <div id="clearTour" aria-hidden="true">
-            {tourHdFrames.map((frame, index) => (
-              <img key={index} alt="" src={frame.src} />
+            {tourPhotos.map((src, index) => (
+              <img key={src} alt="" src={src} />
             ))}
           </div>
           <div id="tourCopy">

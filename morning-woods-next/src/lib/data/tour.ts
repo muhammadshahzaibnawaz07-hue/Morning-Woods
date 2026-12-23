@@ -58,20 +58,13 @@ export const tourItems: TourSlide[] = tourIds.map(({ slug, productId }) => {
   };
 });
 
-/** Ten HD tour frames in order: 3 extracted frames + 6 photos + 1 extracted frame. */
-export const tourHdFrames: { src: string; photo: boolean }[] = [
-  { src: tourAssets.clearTour[0], photo: false },
-  { src: tourAssets.clearTour[1], photo: false },
-  { src: tourAssets.clearTour[2], photo: false },
-  { src: "/photos/embed/photos11.jpg", photo: true },
-  { src: "/photos/embed/photos9.jpg", photo: true },
-  { src: "/photos/embed/photos4.jpg", photo: true },
-  { src: "/photos/embed/photos12.jpg", photo: true },
-  { src: "/photos/embed/photos10.jpg", photo: true },
-  { src: tourAssets.clearTour[3], photo: false }
-];
-
-/** 35 original GIF frames used by the "Original GIF" tour mode. */
-export const tourGifFrames: string[] = tourAssets.originals;
+/** The five homepage hero photos, in display order. */
+export const tourPhotos = [
+  "/photos/embed/photos11.jpg",
+  "/photos/embed/photos9.jpg",
+  "/photos/embed/photos4.jpg",
+  "/photos/embed/photos12.jpg",
+  "/photos/embed/photos10.jpg"
+] as const;
 
 export const tourMark: string = tourAssets.tourMark;
