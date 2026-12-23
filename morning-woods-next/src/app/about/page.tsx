@@ -13,33 +13,6 @@ export const metadata: Metadata = {
     "Discover Morning Woods, our passion for thoughtful furniture design, skilled craftsmanship, lasting comfort, and creating beautiful spaces for modern homes."
 };
 
-const processSteps = [
-  {
-    image: "/photos/4.jpg",
-    alt: "A thoughtfully designed table in a warm interior",
-    title: "Design and Inspiration",
-    text: "Understanding the space, purpose, style, and personality behind each design."
-  },
-  {
-    image: "/photos/5.jpg",
-    alt: "Natural wood grain selected for a furniture finish",
-    title: "Material Selection",
-    text: "Choosing materials that complement the design and support comfort and function."
-  },
-  {
-    image: "/photos/9.jpg",
-    alt: "Warm leather sofa with carefully finished details",
-    title: "Skilled Crafting",
-    text: "Bringing each design to life through careful construction and attention to detail."
-  },
-  {
-    image: "/photos/10.jpg",
-    alt: "Serene bedroom with soft neutral bedding and natural daylight",
-    title: "Finishing and Inspection",
-    text: "Refining surfaces, checking the details, and preparing each piece for its place at home."
-  }
-];
-
 const values = [
   {
     title: "Quality",
@@ -59,26 +32,22 @@ const values = [
   }
 ];
 
-const differences = [
+const faqs = [
   {
-    title: "Thoughtfully Selected Materials",
-    text: "We consider texture, durability, comfort, and appearance to create furniture suited to everyday life."
+    question: "What kinds of furniture does Morning Woods offer?",
+    answer: "Explore sofas, chairs, beds, tables, wardrobes, and dining furniture in our collection."
   },
   {
-    title: "Skilled Craftsmanship",
-    text: "Careful workmanship and attention to detail bring character, precision, and individuality to every design."
+    question: "Can I enquire about custom sizes or finishes?",
+    answer: "Yes. Contact our team with your preferred dimensions and finishes to discuss the options for your piece."
   },
   {
-    title: "Timeless Design",
-    text: "We balance contemporary aesthetics with enduring forms that complement evolving interiors."
+    question: "How can I check pricing and availability?",
+    answer: "Open a product in the collection and contact us for current pricing and availability."
   },
   {
-    title: "Personalized Furniture",
-    text: "Every space is different. We consider preferences, dimensions, finishes, and the way you live."
-  },
-  {
-    title: "Comfort and Functionality",
-    text: "Furniture should feel as good as it looks, with comfort and practicality built into its design."
+    question: "How do I care for my furniture?",
+    answer: "Use a soft cloth for regular cleaning and follow the care guidance for your material. Contact us if you need advice for a specific piece."
   }
 ];
 
@@ -148,39 +117,22 @@ export default async function AboutPage() {
         </section>
 
         <section className="about-story about-section" id="our-story" aria-labelledby="story-title">
-          <div className="about-story-photos">
-            <img
-              className="about-story-main"
-              src="/photos/5.jpg"
-              alt="Natural wood grain and carefully finished furniture detail"
-              loading="lazy"
-            />
-            <img
-              className="about-story-detail"
-              src="/photos/4.jpg"
-              alt="A sculptural wooden dining table in a calm interior"
-              loading="lazy"
-            />
-            <span className="about-photo-caption">Made with care, down to the last detail</span>
-          </div>
           <div className="about-story-copy">
             <p className="about-eyebrow">Our story</p>
             <h2 id="story-title">Where Craftsmanship Meets Timeless Design</h2>
             <p>
-              Every home has a story, and the furniture within it becomes part of that story. At Morning
-              Woods, our journey began with a simple passion for creating beautiful, thoughtfully crafted
-              furniture that makes everyday living more meaningful.
+              Morning Woods creates thoughtfully crafted furniture for everyday living. We bring
+              together enduring design, carefully selected materials, and skilled workmanship to
+              make pieces that feel at home for years.
             </p>
-            <p>
-              We believe great furniture begins with an understanding of how people live. From the warmth
-              of natural wood to the comfort of carefully selected upholstery, every detail helps a piece
-              feel right at home.
-            </p>
-            <p>
-              By bringing traditional woodworking techniques together with contemporary design, we create
-              furniture made to feel beautiful, functional, and relevant for years to come.
-            </p>
-            <blockquote>“Beautiful spaces begin with thoughtful craftsmanship.”</blockquote>
+          </div>
+          <div className="about-story-photos">
+            <img
+              className="about-story-main"
+              src="/photos/11.jpg"
+              alt="Refined living room with warm wood finishes and contemporary furniture"
+              loading="lazy"
+            />
           </div>
         </section>
 
@@ -205,44 +157,6 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="about-mission about-section" aria-labelledby="mission-title">
-          <div className="about-mission-copy">
-            <p className="about-eyebrow">What guides us</p>
-            <h2 id="mission-title">A thoughtful approach to living well.</h2>
-            <article className="about-belief">
-              <span className="about-index">01</span>
-              <div>
-                <h3>Our Mission</h3>
-                <h4>Creating Comfort That Lasts</h4>
-                <p>
-                  Our mission is to enrich everyday living with thoughtful design, dependable quality, and
-                  skilled craftsmanship. We bring beauty, function, and comfort together to help people
-                  make spaces that feel like their own.
-                </p>
-              </div>
-            </article>
-            <article className="about-belief">
-              <span className="about-index">02</span>
-              <div>
-                <h3>Our Vision</h3>
-                <h4>Shaping the Homes of Tomorrow</h4>
-                <p>
-                  We aspire to be a trusted name in contemporary furniture, known for timeless design,
-                  considered craftsmanship, and a genuine commitment to our customers.
-                </p>
-              </div>
-            </article>
-          </div>
-          <figure className="about-mission-image">
-            <img
-              src="/photos/3.jpg"
-              alt="A restful bedroom with a wooden bed and soft neutral linens"
-              loading="lazy"
-            />
-            <figcaption>Comfort, considered from every angle.</figcaption>
-          </figure>
-        </section>
-
         <section className="about-promise about-section" aria-labelledby="promise-title">
           <div className="about-promise-heading">
             <p className="about-eyebrow">The Morning Woods promise</p>
@@ -265,148 +179,21 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        <section className="about-why about-section" aria-labelledby="why-title">
-          <div className="about-why-image">
-            <img src="/photos/6.jpg" alt="" aria-hidden="true" loading="lazy" />
-            <img src="/photos/3.jpg" alt="" aria-hidden="true" loading="lazy" />
-            <img src="/photos/5.jpg" alt="" aria-hidden="true" loading="lazy" />
-            <img src="/photos/7.jpg" alt="" aria-hidden="true" loading="lazy" />
-            <img src="/photos/9.jpg" alt="" aria-hidden="true" loading="lazy" />
-            <span className="about-image-note">Thoughtful by nature</span>
-          </div>
-          <div className="about-why-copy">
+        <section className="about-faq about-section" aria-labelledby="faq-title">
+          <div className="about-faq-heading">
             <p className="about-eyebrow">Why choose Morning Woods</p>
-            <h2 id="why-title">The Difference Is in the Details</h2>
-            <p className="about-why-intro">
-              The right piece is more than how it looks. It is how naturally it belongs in your home.
-            </p>
-            <div className="about-accordion">
-              {differences.map((item, index) => (
-                <details name="about-difference" open={index === 0} key={item.title}>
-                  <summary>
-                    <span>
-                      <b>0{index + 1}</b> {item.title}
-                    </span>
-                    <i aria-hidden="true"></i>
-                  </summary>
-                  <p>{item.text}</p>
-                </details>
-              ))}
-            </div>
+            <h2 id="faq-title">Frequently Asked Questions</h2>
           </div>
-        </section>
-
-        <section className="about-expertise about-section" aria-labelledby="expertise-title">
-          <div className="about-expertise-heading">
-            <div>
-              <p className="about-eyebrow">What we do</p>
-              <h2 id="expertise-title">Designed Around the Way You Live</h2>
-            </div>
-            <p>
-              From individual statement pieces to coordinated interiors, explore furniture made to bring
-              comfort and character to the everyday.
-            </p>
-          </div>
-          <div className="about-gallery">
-            <Link className="about-gallery-item about-gallery-living" href="/categories">
-              <img
-                src="/photos/11.jpg"
-                alt="Living room furniture in a light-filled home"
-                loading="lazy"
-              />
-              <span>
-                <small>01 / Living</small>
-                <strong>Living Room Furniture</strong>
-                <i aria-hidden="true">↗</i>
-              </span>
-            </Link>
-            <Link className="about-gallery-item about-gallery-bedroom" href="/categories">
-              <img
-                src="/photos/3.jpg"
-                alt="A calm bedroom furnished with warm natural materials"
-                loading="lazy"
-              />
-              <span>
-                <small>02 / Rest</small>
-                <strong>Bedroom Furniture</strong>
-                <i aria-hidden="true">↗</i>
-              </span>
-            </Link>
-            <Link className="about-gallery-item about-gallery-dining" href="/categories">
-              <img
-                src="/photos/12.jpg"
-                alt="Dining room with a wooden table and upholstered chairs"
-                loading="lazy"
-              />
-              <span>
-                <small>03 / Gather</small>
-                <strong>Dining Furniture</strong>
-                <i aria-hidden="true">↗</i>
-              </span>
-            </Link>
-            <Link className="about-gallery-item about-gallery-custom" href="/products">
-              <img
-                src="/photos/7.jpg"
-                alt="A distinctive accent chair in a contemporary interior"
-                loading="lazy"
-              />
-              <span>
-                <small>04 / Personal</small>
-                <strong>Custom Furniture</strong>
-                <i aria-hidden="true">↗</i>
-              </span>
-            </Link>
-            <Link className="about-gallery-item about-gallery-woodwork" href="/categories">
-              <img
-                src="/photos/5.jpg"
-                alt="Close detail of natural wood grain and finish"
-                loading="lazy"
-              />
-              <span>
-                <small>05 / Detail</small>
-                <strong>Interior Woodwork</strong>
-                <i aria-hidden="true">↗</i>
-              </span>
-            </Link>
-          </div>
-        </section>
-
-        <section className="about-process about-section" aria-labelledby="process-title">
-          <div className="about-process-heading">
-            <p className="about-eyebrow">Considered at every step</p>
-            <h2 id="process-title">From Raw Wood to Refined Living</h2>
-            <p>
-              Every beautiful piece begins with an idea and takes shape through thoughtful decisions,
-              skilled hands, and careful finishing.
-            </p>
-          </div>
-          <div className="about-process-steps">
-            {processSteps.map((step, index) => (
-              <article className="about-process-step" key={step.title}>
-                <img src={step.image} alt={step.alt} loading="lazy" />
-                <span className="about-index">0{index + 1}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
+          <div className="about-accordion">
+            {faqs.map(({ question, answer }) => (
+              <details name="about-faq" key={question}>
+                <summary>
+                  <span>{question}</span>
+                  <i aria-hidden="true"></i>
+                </summary>
+                <p>{answer}</p>
+              </details>
             ))}
-          </div>
-        </section>
-
-        <section className="about-statement" aria-labelledby="statement-title">
-          <img
-            src="/photos/13.jpg"
-            alt="A welcoming living room touched by natural evening light"
-            loading="lazy"
-          />
-          <div>
-            <p className="about-eyebrow">Made for living</p>
-            <h2 id="statement-title">
-              “Furniture becomes meaningful through the moments we share around it.”
-            </h2>
-            <p>
-              From quiet mornings to family gatherings, we are inspired by the everyday moments that make
-              a house feel like home.
-            </p>
           </div>
         </section>
 

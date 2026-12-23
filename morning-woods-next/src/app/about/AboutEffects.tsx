@@ -6,17 +6,10 @@ const REVEAL_SELECTOR = [
   ".about-story-photos",
   ".about-story-copy",
   ".about-stat",
-  ".about-mission-copy",
-  ".about-mission-image",
   ".about-promise-heading",
   ".about-value",
-  ".about-why-image",
-  ".about-why-copy",
-  ".about-expertise-heading",
-  ".about-gallery-item",
-  ".about-process-heading",
-  ".about-process-step",
-  ".about-statement > div",
+  ".about-faq-heading",
+  ".about-faq .about-accordion",
   ".about-cta > div"
 ].join(", ");
 
@@ -52,35 +45,47 @@ export default function AboutEffects() {
     const values = Array.from(document.querySelectorAll<HTMLElement>(".about-stat-value"));
     let statsObserver: IntersectionObserver | undefined;
     let raf = 0;
+    let visible = false;
+
+    const paint = (progress: number) => {
+      values.forEach((value) => {
+        value.textContent = Math.round(Number(value.dataset.count) * progress).toLocaleString("en-US") + "+";
+      });
+    };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const start = () => {
+      stop();
+      if (reducedMotion) {
+        paint(1);
+        return;
+      }
+      paint(0);
+      const began = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, Math.max(0, (now - began) / 1700));
+        paint(t * t * (3 - 2 * t));
+        if (t < 1) raf = requestAnimationFrame(tick);
+        else raf = 0;
+      };
+      raf = requestAnimationFrame(tick);
+    };
 
     if (stats && values.length) {
-      const showFinalValues = () => {
-        values.forEach((value) => {
-          value.textContent = Number(value.dataset.count).toLocaleString() + "+";
-        });
-      };
-
-      if (reducedMotion || !("IntersectionObserver" in window)) {
-        showFinalValues();
+      if (!("IntersectionObserver" in window)) {
+        paint(1);
       } else {
-        statsObserver = new IntersectionObserver(
-          (entries) => {
-            if (!entries[0].isIntersecting) return;
-            statsObserver?.disconnect();
-            values.forEach((value) => {
-              const target = Number(value.dataset.count);
-              const start = performance.now();
-              const animate = (now: number) => {
-                const progress = Math.min((now - start) / 1800, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                value.textContent = Math.floor(target * eased).toLocaleString() + "+";
-                if (progress < 1) raf = requestAnimationFrame(animate);
-              };
-              raf = requestAnimationFrame(animate);
-            });
-          },
-          { threshold: 0.4 }
-        );
+        statsObserver = new IntersectionObserver(([entry]) => {
+          const entered = entry.isIntersecting && entry.intersectionRatio >= 0.2;
+          if (entered && !visible) start();
+          if (!entered && visible) {
+            stop();
+            paint(1);
+          }
+          visible = entered;
+        }, { threshold: 0.2 });
         statsObserver.observe(stats);
       }
     }
@@ -88,7 +93,7 @@ export default function AboutEffects() {
     return () => {
       revealObserver?.disconnect();
       statsObserver?.disconnect();
-      cancelAnimationFrame(raf);
+      stop();
       body.classList.remove("about-page", "about-motion-ready");
     };
   }, []);

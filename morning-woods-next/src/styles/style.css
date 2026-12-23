@@ -730,3 +730,27 @@ html:has(body.about-page){overflow-x:clip}
   .mw-settings-notice{grid-column:auto}
   .mw-settings-actions{align-items:flex-start;flex-direction:column}
 }
+
+/* About story and frequently asked questions */
+.about-page .about-story{
+  grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(36px,7vw,110px);
+}
+.about-page .about-story-photos{min-height:0;padding:0}
+.about-page .about-story-main{
+  width:100%;
+  height:clamp(300px,35vw,520px);
+  object-fit:cover;
+  object-position:center;
+}
+.about-page .about-story-copy>p:not(.about-eyebrow){max-width:48ch;margin:0;line-height:1.8}
+.about-page .about-faq{max-width:1100px;margin:0 auto}
+.about-page .about-faq-heading{margin-bottom:32px}
+.about-page .about-faq-heading h2{margin:0;font-size:clamp(36px,4.4vw,66px);line-height:1.08}
+.about-page .about-faq summary{font-size:clamp(15px,1.3vw,18px)}
+.about-page .about-faq details>p{max-width:72ch;margin:0 28px 22px 0;font-size:15px}
+@media(max-width:680px){
+  .about-page .about-story{grid-template-columns:1fr;gap:28px}
+  .about-page .about-story-photos{min-height:0;padding:0}
+  .about-page .about-story-main{height:clamp(240px,65vw,390px)}
+}
