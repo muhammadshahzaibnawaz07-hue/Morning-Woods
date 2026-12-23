@@ -5,9 +5,9 @@ import { useCallback, useEffect, useRef } from "react";
 const VIEWER_ORDER = [0, 1, 3, 2, 4];
 
 /**
- * "Inside Morning Woods" reels. The prototype renders a self-contained
- * filmstrip iframe (public/reels/filmstrip.html, extracted from index.html)
- * and opens the #viewer dialog when the iframe posts a "watch" message.
+ * "Inside Morning Woods" reels. A rounded, full-bleed reel carousel inside
+ * public/reels/filmstrip.html posts a "watch" message to open the #viewer
+ * dialog with sound.
  */
 export default function ReelsSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -195,11 +195,11 @@ export default function ReelsSection() {
           <div className="shader-frame">
             <div
               className="threeui-background character-carousel character-carousel--filmstrip"
-              style={{ background: "#d8c9ad", pointerEvents: "auto" }}
+              style={{ pointerEvents: "auto" }}
             >
               <iframe
                 ref={iframeRef}
-                title="Interactive character filmstrip"
+                title="Morning Woods reels"
                 src="/reels/filmstrip.html"
                 style={{
                   position: "absolute",
@@ -208,9 +208,7 @@ export default function ReelsSection() {
                   width: "100%",
                   height: "100%",
                   border: 0,
-                  background: "#d8c9ad",
-                  opacity: 1,
-                  filter: "hue-rotate(0deg) saturate(1) brightness(1)"
+                  background: "transparent"
                 }}
               />
             </div>
@@ -219,8 +217,8 @@ export default function ReelsSection() {
         <div className="remote">
           <button type="button" aria-label="Previous reel">
             ←
-          </button>{" "}
-          Open a reel to watch with sound{" "}
+          </button>
+          <span>Tap a reel to watch with sound</span>
           <button type="button" aria-label="Next reel">
             →
           </button>

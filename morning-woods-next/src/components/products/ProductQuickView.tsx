@@ -42,10 +42,15 @@ export default function ProductQuickView({
       if (!target || typeof target.closest !== "function") return;
       const clicked = target.closest<HTMLAnchorElement>("a[href]");
       const card = clicked?.closest("article");
-      const picLink = card?.querySelector<HTMLAnchorElement>(".pic a[href]");
-      if (!clicked || !card || !picLink) return;
-      const href = picLink.getAttribute("href") || "";
-      if (clicked.getAttribute("href") !== href) return;
+      if (!clicked || !card) return;
+
+      const href = clicked.getAttribute("href") || "";
+      // Support both the new product card and the legacy .pic card structure.
+      const picLink = card.querySelector<HTMLAnchorElement>(".pic a[href], .mw-product-card__media-link[href]");
+      const isProductLink = href.startsWith("/products/");
+      const matchesPrimary = picLink ? picLink.getAttribute("href") === href : isProductLink;
+      if (!isProductLink || !matchesPrimary) return;
+
       const slug = href.split("/").pop() || "";
       const product = products.find((item) => item.slug === slug);
       if (!product) return;
@@ -76,7 +81,7 @@ export default function ProductQuickView({
         className="close"
         onClick={() => setOpen(false)}
       >
-        ×
+        Ã—
       </button>
       {active && (
         <>
@@ -86,12 +91,12 @@ export default function ProductQuickView({
             <h2 id="mw-product-title">{active.name}</h2>
             <p>{active.description}</p>
             <p className="specs">
-              Material &amp; finish · {active.material}
+              Material &amp; finish Â· {active.material}
               <br />
-              Dimensions · {active.dimensions}
+              Dimensions Â· {active.dimensions}
             </p>
             <a className="btn" href={waHref} target="_blank" rel="noopener noreferrer">
-              WhatsApp ↗
+              WhatsApp â†—
             </a>{" "}
             <a className="btn" href={phoneDigits ? "tel:+" + phoneDigits : undefined} hidden={!phoneDigits}>
               Call us

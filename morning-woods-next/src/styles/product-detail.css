@@ -1,0 +1,406 @@
+/* Product detail page — editorial layout matching the Morning Woods palette */
+.mw-detail {
+  padding: clamp(26px, 4vw, 60px) var(--pad) clamp(40px, 5vw, 80px);
+  background: #fcfaf6;
+}
+
+.mw-detail__crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  color: #8a7b6a;
+}
+
+.mw-detail__crumbs a {
+  color: #70665b;
+  transition: color 0.2s ease;
+}
+
+.mw-detail__crumbs a:hover {
+  color: #b58339;
+}
+
+.mw-detail__crumbs [aria-current="page"] {
+  color: #402c16;
+}
+
+.mw-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+  gap: clamp(30px, 5vw, 80px);
+  align-items: start;
+  margin-top: clamp(20px, 3vw, 36px);
+}
+
+/* Gallery ------------------------------------------------------------------ */
+.mw-gallery {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.mw-gallery__thumbs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mw-gallery__thumb {
+  width: 84px;
+  height: 96px;
+  padding: 0;
+  border: 1.5px solid #e7dfd3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f5f2ed;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.mw-gallery__thumb:hover {
+  border-color: #b58339;
+  transform: translateY(-2px);
+}
+
+.mw-gallery__thumb.is-active {
+  border-color: #b58339;
+  box-shadow: 0 0 0 2px rgba(181, 131, 57, 0.24);
+}
+
+.mw-gallery__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.mw-gallery__thumb:focus-visible,
+.mw-gallery__stage:focus-visible,
+.mw-gallery__arrows button:focus-visible {
+  outline: 2px solid #b58339;
+  outline-offset: 2px;
+}
+
+.mw-gallery__stage {
+  position: relative;
+  aspect-ratio: 4 / 3.4;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #f5f2ed;
+  box-shadow: 0 12px 32px rgba(24, 23, 21, 0.08);
+}
+
+.mw-gallery__main {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s ease, object-position 0.45s ease;
+}
+
+.mw-gallery__badge {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: #f7f1e7;
+  color: #3b332b;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+}
+
+.mw-gallery__badge.mw-gallery__discount {
+  background: #402c16;
+  color: #f7e3be;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.mw-gallery__caption {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.16);
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+  color: #fffdf8;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.mw-gallery__arrows {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.mw-gallery__arrows button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 50%;
+  background: rgba(255, 253, 249, 0.88);
+  color: #402c16;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.mw-gallery__arrows button:hover {
+  background: #b58339;
+  border-color: #b58339;
+  color: #fffdf9;
+  transform: scale(1.05);
+}
+
+.mw-gallery__arrows svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Details ------------------------------------------------------------------ */
+.mw-detail__eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.mw-detail__info h1 {
+  margin: 16px 0 12px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(30px, 3vw, 44px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  color: #181715;
+}
+
+.mw-detail__price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.mw-detail__price {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: #5c544b;
+}
+
+.mw-detail__discount {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #402c16;
+  color: #f7e3be;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.mw-detail__lead {
+  margin: 0 0 12px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: #3b332b;
+}
+
+.mw-detail__copy {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.75;
+  color: #70665b;
+}
+
+.mw-detail__finishes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 26px 0;
+  padding: 18px 0;
+  border-top: 1px solid #e8e0d4;
+  border-bottom: 1px solid #e8e0d4;
+}
+
+.mw-detail__label {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #936527;
+}
+
+.mw-detail__swatches {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.mw-detail__swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+
+.mw-detail__swatch:first-child {
+  box-shadow: 0 0 0 2px #fffdf9, 0 0 0 4px #181715;
+}
+
+.mw-detail__finish-name {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  color: #70665b;
+}
+
+.mw-detail__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.mw-detail__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.mw-detail__icon-btn:focus-visible {
+  outline: 2px solid #b58339;
+  outline-offset: 3px;
+}
+
+.mw-detail__whatsapp {
+  border: 2px solid #fffdf9;
+  background: #25d366;
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(32, 23, 15, 0.2);
+}
+
+.mw-detail__whatsapp svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.mw-detail__whatsapp:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 28px rgba(32, 23, 15, 0.3);
+}
+
+.mw-detail__call {
+  border: 1px solid #ac9879;
+  background: #fffdf9;
+  color: #402c16;
+  box-shadow: 0 4px 14px rgba(24, 23, 21, 0.06);
+}
+
+.mw-detail__call:hover {
+  transform: translateY(-3px);
+  background: #f2ecdf;
+}
+
+.mw-detail__note {
+  margin: 0 0 0 4px;
+  font-size: 13px;
+  color: #8a7b6a;
+}
+
+/* The product-specific WhatsApp button replaces the generic site bubble here. */
+body:has(.mw-detail) .mw-whatsapp {
+  display: none;
+}
+
+/* Related products --------------------------------------------------------- */
+.mw-related {
+  padding: clamp(40px, 5vw, 80px) var(--pad);
+  background: #f7f4ee;
+}
+
+.mw-related .heading {
+  margin-bottom: 34px;
+}
+
+@media (max-width: 900px) {
+  .mw-detail__layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .mw-gallery {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 12px;
+  }
+
+  .mw-gallery__thumbs {
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .mw-gallery__thumb {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 82px;
+  }
+}
+
+@media (max-width: 680px) {
+  .mw-gallery__stage {
+    aspect-ratio: 4 / 3.6;
+  }
+
+  .mw-detail__note {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mw-gallery__main,
+  .mw-gallery__thumb,
+  .mw-gallery__thumb img,
+  .mw-gallery__arrows button {
+    transition: none;
+  }
+}

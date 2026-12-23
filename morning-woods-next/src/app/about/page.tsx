@@ -99,9 +99,7 @@ export default async function AboutPage() {
           <div className="about-hero-content">
             <p className="about-eyebrow">About Morning Woods</p>
             <h1 id="about-hero-title">
-              Crafted with Passion.
-              <br />
-              Made for Generations.
+              Crafted With Passion
             </h1>
             <p className="about-hero-copy">
               At Morning Woods, we create furniture that brings warmth, character, and lasting comfort

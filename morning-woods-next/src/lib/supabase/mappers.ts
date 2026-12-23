@@ -36,6 +36,8 @@ export interface ProductRow {
   specs: ProductSpecs | null;
   image_url: string | null;
   fallback_image_url: string | null;
+  gallery_urls: string[] | null;
+  discount_percent: number | string | null;
   featured: boolean;
   status: string;
   sort_order: number;
@@ -96,9 +98,20 @@ export function toCategory(row: CategoryRow): Category {
 export function toProduct(row: ProductRow): Product {
   const rawPrice = row.price === null || row.price === undefined ? null : Number(row.price);
   const price = rawPrice !== null && Number.isFinite(rawPrice) ? rawPrice : null;
+  const rawDiscount =
+    row.discount_percent === null || row.discount_percent === undefined
+      ? null
+      : Number(row.discount_percent);
+  const discountPercent =
+    rawDiscount !== null && Number.isFinite(rawDiscount) && rawDiscount > 0
+      ? Math.min(90, Math.round(rawDiscount))
+      : null;
   const material = row.material || "";
   const colors = row.colors || "";
   const specs = row.specs && typeof row.specs === "object" ? row.specs : null;
+  const gallery = Array.isArray(row.gallery_urls)
+    ? row.gallery_urls.filter((url): url is string => typeof url === "string" && url.trim() !== "")
+    : [];
   return {
     id: Number(row.id),
     slug: row.slug,
@@ -113,6 +126,8 @@ export function toProduct(row: ProductRow): Product {
     dimensions: row.dimensions || "",
     colors,
     image: row.image_url || row.fallback_image_url || "",
+    gallery,
+    discountPercent,
     featured: Boolean(row.featured),
     status: publishStatus(row.status),
     specs: specs && Object.keys(specs).length ? specs : { material, colors }
@@ -229,6 +244,11 @@ export function productPayload(product: Product, categoryId: number | null) {
     specs: product.specs || {},
     image_url: product.image || "",
     fallback_image_url: product.image || "",
+    gallery_urls: Array.isArray(product.gallery) ? product.gallery.filter(Boolean) : [],
+    discount_percent:
+      product.discountPercent !== null && Number.isFinite(Number(product.discountPercent))
+        ? Math.min(90, Math.max(1, Math.round(Number(product.discountPercent))))
+        : null,
     featured: Boolean(product.featured),
     status: publishStatus(product.status)
   };

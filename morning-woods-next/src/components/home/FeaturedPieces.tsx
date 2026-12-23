@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CardActions from "@/components/products/CardActions";
+import ProductCard from "@/components/products/ProductCard";
 import type { FeaturedPiece } from "@/types";
 
 /**
@@ -16,18 +16,16 @@ export default function FeaturedPieces({ pieces }: { pieces: FeaturedPiece[] }) 
         </Link>
       </div>
       <div className="grid">
-        {pieces.map((piece, index) => (
-          <article className={piece.className} key={piece.slug}>
-            <div className="pic">
-              <Link href={"/products/" + piece.slug} aria-haspopup="dialog">
-                <img src={piece.image} alt={piece.name} />
-              </Link>
-            </div>
-            <Link href={"/products/" + piece.slug} aria-haspopup="dialog">
-              <h3>{piece.name}</h3>
-            </Link>
-            <CardActions slug={piece.slug} name={piece.name} showIcon={index < 3} />
-          </article>
+        {pieces.map((piece) => (
+          <ProductCard
+            key={piece.slug}
+            name={piece.name}
+            slug={piece.slug}
+            image={piece.image}
+            colors={piece.colors}
+            discountPercent={piece.discountPercent}
+            className={piece.className}
+          />
         ))}
       </div>
     </section>

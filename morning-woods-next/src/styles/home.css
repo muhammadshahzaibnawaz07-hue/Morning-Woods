@@ -801,7 +801,7 @@ img.sunset-valley-fallback {
   container-type: inline-size;
   color: #ecece8;
   background: #0b0b0b;
-  font-family: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 .article-headings-component {
@@ -1816,15 +1816,4 @@ section:has(#reels){text-align:center;padding-inline:4vw}.shader-frame{height:cl
 .review-slide.is-active{visibility:visible;pointer-events:auto}
 .review-slide:not(.is-active) .split,
 .review-slide:not(.is-active) .split>div{animation:none}
-.review-carousel .controls button{
-  border:1px solid #ac9879;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  width:44px;
-  height:44px;
-  font-size:23px;
-}
-.review-carousel .controls button:hover,
-.review-carousel .controls button:focus-visible{background:#fffdf9;color:#402c16}
-.review-carousel .controls button+button{margin-right:14px}
+.review-carousel .controls{padding-right:0}

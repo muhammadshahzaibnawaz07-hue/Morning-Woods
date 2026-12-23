@@ -1,0 +1,188 @@
+/* Product card — matches the Morning Woods single-site Arial typography */
+.mw-product-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(24, 23, 21, 0.08);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.mw-product-card:hover {
+  box-shadow: 0 16px 40px rgba(24, 23, 21, 0.12);
+}
+
+.mw-product-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  overflow: hidden;
+  background: #F5F2ED;
+}
+
+.mw-product-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease-out;
+}
+
+.mw-product-card:hover .mw-product-card__img,
+.mw-product-card:focus-within .mw-product-card__img {
+  transform: scale(1.03);
+}
+
+/* Whole card opens the product detail page; swatches and wishlist stay interactive. */
+.mw-product-card__link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.mw-product-card:has(.mw-product-card__link:focus-visible) {
+  outline: 2px solid #181715;
+  outline-offset: 3px;
+}
+
+.mw-product-card__badge {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #F7F1E7;
+  color: #3B332B;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mw-product-card__badge.mw-product-card__discount {
+  background: #402C16;
+  color: #F7E3BE;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.mw-product-card__wish {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #181715;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  z-index: 3;
+  padding: 0;
+}
+
+.mw-product-card__wish:hover {
+  transform: scale(1.05);
+}
+
+.mw-product-card__wish:focus-visible,
+.mw-product-card__swatch:focus-visible {
+  outline: 2px solid #181715;
+  outline-offset: 2px;
+}
+
+.mw-product-card__wish-icon {
+  width: 19px;
+  height: 19px;
+  display: block;
+}
+
+.mw-product-card__body {
+  background: #ffffff;
+  padding: 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  flex: 1;
+}
+
+.mw-product-card__title {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+  color: #181715;
+}
+
+.mw-product-card__footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.mw-product-card__swatches {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mw-product-card__swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.mw-product-card__swatch:hover {
+  transform: scale(1.1);
+}
+
+.mw-product-card__swatch.is-active {
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #181715;
+}
+
+/* Responsive tweaks */
+@media (max-width: 680px) {
+  .mw-product-card__body {
+    padding: 20px 20px;
+    gap: 16px;
+  }
+  .mw-product-card__title {
+    font-size: 19px;
+  }
+  .mw-product-card__footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .mw-product-card__cta {
+    margin-left: 0;
+  }
+}

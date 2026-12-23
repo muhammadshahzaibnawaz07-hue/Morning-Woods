@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/style.css";
 import "@/styles/site-common.css";
+import "@/styles/product-card.css";
 
 export const metadata: Metadata = {
   title: {

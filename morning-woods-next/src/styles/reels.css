@@ -1,37 +1,84 @@
-#reels .reels-track {
-  position: relative;
-  display: flex;
-  gap: clamp(12px, 2vw, 28px);
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding: 18px 4vw;
+/* "Inside Morning Woods" — rounded, full-bleed reels */
+section:has(#reels) {
+  text-align: center;
+  padding-block: clamp(56px, 7vw, 104px);
 }
 
-#reels .reels-track::-webkit-scrollbar { display: none; }
-#reels .reel-card {
-  position: relative;
-  flex: 0 0 clamp(175px, 25vw, 340px);
-  aspect-ratio: 9 / 16;
-  overflow: hidden;
-  scroll-snap-align: center;
-  border: 0;
-  border-radius: 14px;
+section:has(#reels) h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 500;
+  font-size: clamp(28px, 3.4vw, 46px);
+  letter-spacing: -0.04em;
+  color: #181715;
+}
+
+section:has(#reels) .shader-frame {
+  height: clamp(500px, 52vw, 640px);
+  margin: 28px auto 12px;
+  overflow: visible;
+  border-radius: 28px;
+  background: transparent;
+}
+
+section:has(#reels) .remote {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px auto 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(24, 23, 21, 0.09);
+  border-radius: 999px;
+  background: #fffdf9;
+  box-shadow: 0 6px 22px rgba(24, 23, 21, 0.05);
+  font-size: 13px;
+  color: #5c544b;
+}
+
+section:has(#reels) .remote button {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin: 0;
   padding: 0;
-  background: #30251b;
-  color: white;
+  border: 0;
+  border-radius: 999px;
+  background: #f2eee7;
+  color: #181715;
+  font-size: 17px;
+  line-height: 1;
+  vertical-align: middle;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
-#reels .reel-card video { width: 100%; height: 100%; display: block; object-fit: cover; }
-#reels .reel-card span {
-  position: absolute;
-  bottom: 12px;
-  left: 12px;
-  padding: 7px 12px;
-  background: #1b120cbb;
-  border-radius: 22px;
-  font: 500 14px/1.3 Arial, sans-serif;
+
+section:has(#reels) .remote button:hover {
+  background: #e6dfd3;
+  transform: translateY(-1px);
 }
-@media (max-width: 680px) {
-  #reels .reel-card { flex-basis: 62vw; }
+
+#viewer {
+  border-radius: 26px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 950px) {
+  section:has(#reels) .shader-frame {
+    height: clamp(470px, 68vw, 600px);
+  }
+}
+
+@media (max-width: 600px) {
+  section:has(#reels) {
+    padding-inline: 3vw;
+  }
+
+  section:has(#reels) .shader-frame {
+    height: clamp(460px, 130vw, 600px);
+  }
+
+  section:has(#reels) .remote {
+    gap: 10px;
+    font-size: 12px;
+  }
 }

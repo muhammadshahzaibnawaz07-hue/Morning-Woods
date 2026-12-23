@@ -169,7 +169,15 @@ async function getFeaturedPieces(): Promise<FeaturedPiece[]> {
   for (const { slug, className } of FEATURED_LAYOUT) {
     const product = bySlug.get(slug);
     if (product) {
-      pieces.push({ name: product.name, slug: product.slug, image: product.image, className });
+      pieces.push({
+        name: product.name,
+        slug: product.slug,
+        image: product.image,
+        className,
+        colors: product.colors,
+        featured: product.featured,
+        discountPercent: product.discountPercent
+      });
       continue;
     }
     const fallback = localFeaturedPieces.find((piece) => piece.slug === slug);

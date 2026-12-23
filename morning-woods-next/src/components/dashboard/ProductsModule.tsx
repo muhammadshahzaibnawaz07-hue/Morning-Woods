@@ -42,6 +42,11 @@ export function ProductForm({
   const [featured, setFeatured] = useState(editing?.featured ? "yes" : "no");
   const [status, setStatus] = useState<PublishStatus>(editing?.status || "draft");
   const [image, setImage] = useState(editing?.image || "");
+  const [gallery, setGallery] = useState<string[]>(editing?.gallery || []);
+  const [discountPercent, setDiscountPercent] = useState(
+    editing?.discountPercent ? String(editing.discountPercent) : ""
+  );
+  const galleryFileRef = useRef<HTMLInputElement>(null);
   const [shortDescription, setShortDescription] = useState(editing?.shortDescription || "");
   const [description, setDescription] = useState(editing?.description || "");
   const [height, setHeight] = useState(toNumberInput(editing?.specs?.height));
@@ -72,11 +77,39 @@ export function ProductForm({
     }
   }
 
+  async function onPickGallery(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    setUploading(true);
+    onNotify("Uploading angle images…");
+    try {
+      const urls: string[] = [];
+      for (const file of files.slice(0, Math.max(0, 6 - gallery.length))) {
+        const prepared = await prepareImageForUpload(file);
+        const uploaded = await uploadImageFile(prepared);
+        urls.push(uploaded.url);
+      }
+      setGallery((current) => [...current, ...urls].slice(0, 6));
+      onNotify("Angle images uploaded.");
+    } catch (error) {
+      onNotify(error instanceof Error ? error.message : "Could not upload the angle images.");
+    } finally {
+      setUploading(false);
+      input.value = "";
+    }
+  }
+
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (uploading) return;
     const trimmedName = name.trim();
     if (!trimmedName) return;
+    const parsedDiscount = Number(discountPercent);
+    const discount =
+      discountPercent.trim() && Number.isFinite(parsedDiscount)
+        ? Math.min(90, Math.max(1, Math.round(parsedDiscount)))
+        : null;
     const specs = {
       height: parseSpecNumber(height),
       width: parseSpecNumber(width),
@@ -97,6 +130,8 @@ export function ProductForm({
       dimensions: editing?.dimensions || "",
       colors: colors.trim(),
       image: image.trim() || "/photos/9.jpg",
+      gallery,
+      discountPercent: discount,
       featured: featured === "yes",
       status,
       specs
@@ -146,6 +181,40 @@ export function ProductForm({
             <option value="published">Published</option>
           </select>
         </label>
+        <label className="form-field">
+          Discount (% off)
+          <input
+            type="number"
+            id="prod-discount"
+            min={1}
+            max={90}
+            placeholder="No discount"
+            value={discountPercent}
+            onChange={(event) => setDiscountPercent(event.target.value)}
+          />
+        </label>
+        <div className="form-field form-field--wide discount-presets" role="group" aria-label="Discount presets">
+          <span className="form-field__label">Quick presets</span>
+          <div className="discount-presets__row">
+            {[10, 20, 50, 70].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={"discount-preset" + (Number(discountPercent) === value ? " is-active" : "")}
+                onClick={() => setDiscountPercent(String(value))}
+              >
+                {value}% off
+              </button>
+            ))}
+            <button
+              type="button"
+              className={"discount-preset" + (!discountPercent ? " is-active" : "")}
+              onClick={() => setDiscountPercent("")}
+            >
+              None
+            </button>
+          </div>
+        </div>
 
         <div className="form-field form-field--wide">
           <span className="form-field__label">Product image</span>
@@ -195,6 +264,43 @@ export function ProductForm({
               Remove image
             </button>
           )}
+        </div>
+
+        <div className="form-field form-field--wide">
+          <span className="form-field__label">Additional angle images</span>
+          <div className="gallery-picker">
+            {gallery.map((url, index) => (
+              <div className="gallery-picker__item" key={url + index}>
+                <img src={url} alt={`Product angle ${index + 1}`} />
+                <button
+                  type="button"
+                  aria-label={`Remove angle image ${index + 1}`}
+                  onClick={() => setGallery((current) => current.filter((_, i) => i !== index))}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {gallery.length < 6 && (
+              <button
+                type="button"
+                className="gallery-picker__add"
+                disabled={uploading}
+                onClick={() => galleryFileRef.current?.click()}
+              >
+                + Add angle
+              </button>
+            )}
+          </div>
+          <input
+            ref={galleryFileRef}
+            type="file"
+            id="prod-gallery-file"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+            hidden
+            onChange={onPickGallery}
+          />
         </div>
 
         <label className="form-field form-field--wide">
@@ -281,6 +387,7 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
               <tr>
                 <th>Product</th>
                 <th>Category</th>
+                <th>Discount</th>
                 <th>Featured</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -289,7 +396,7 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
             <tbody id="products-table-body">
               {data.products.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="empty-state">
+                  <td colSpan={7} className="empty-state">
                     No products yet. Add your first product.
                   </td>
                 </tr>
@@ -306,6 +413,7 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
                     </div>
                   </td>
                   <td>{product.category}</td>
+                  <td>{product.discountPercent ? `${product.discountPercent}% off` : "—"}</td>
                   <td>{product.featured ? "Yes" : "No"}</td>
                   <td>
                     <span className={"status-pill " + (product.status === "published" ? "is-published" : "is-draft")}>

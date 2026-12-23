@@ -91,6 +91,13 @@ function toProductInput(body: Record<string, unknown>): Product {
     dimensions: text(body.dimensions),
     colors: text(body.colors),
     image: text(body.image),
+    gallery: Array.isArray(body.gallery)
+      ? body.gallery.filter((url): url is string => typeof url === "string" && url.trim() !== "")
+      : [],
+    discountPercent:
+      body.discountPercent === null || body.discountPercent === undefined || body.discountPercent === ""
+        ? null
+        : optionalNum(body.discountPercent) ?? null,
     featured: bool(body.featured),
     status: body.status === "published" ? "published" : "draft",
     specs

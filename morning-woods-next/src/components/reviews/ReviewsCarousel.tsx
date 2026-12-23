@@ -1,11 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CustomerReview } from "@/types";
 
 export default function ReviewsCarousel({ reviews }: { reviews: CustomerReview[] }) {
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const carouselRef = useRef<HTMLDivElement>(null);
   const total = reviews.length;
+
+  useEffect(() => {
+    const node = carouselRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   if (!total) return null;
 
   function move(direction: number) {
@@ -14,7 +28,21 @@ export default function ReviewsCarousel({ reviews }: { reviews: CustomerReview[]
 
   return (
     <section aria-label="Customer reviews" aria-roledescription="carousel">
-      <div className="review review-carousel">
+      <div
+        ref={carouselRef}
+        className={"review review-carousel" + (inView ? " is-in-view" : "")}
+      >
+        <button
+          type="button"
+          className="review-nav review-nav--prev"
+          aria-label="Previous customer story"
+          onClick={() => move(-1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+
         <div className="review-slides">
           {reviews.map((review, index) => {
             const stars = "★".repeat(review.rating) + "☆".repeat(Math.max(0, 5 - review.rating));
@@ -43,9 +71,19 @@ export default function ReviewsCarousel({ reviews }: { reviews: CustomerReview[]
             );
           })}
         </div>
+
+        <button
+          type="button"
+          className="review-nav review-nav--next"
+          aria-label="Next customer story"
+          onClick={() => move(1)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
         <div className="controls">
-          <button type="button" aria-label="Previous review" onClick={() => move(-1)}>←</button>
-          <button type="button" aria-label="Next review" onClick={() => move(1)}>→</button>
           <span aria-live="polite">{String(active + 1).padStart(2, "0")}</span>
           <i style={{ "--percent": ((active + 1) / total) * 100 + "%" } as React.CSSProperties}></i>
           {String(total).padStart(2, "0")}

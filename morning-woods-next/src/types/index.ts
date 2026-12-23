@@ -32,6 +32,8 @@ export interface Product {
   dimensions: string;
   colors: string;
   image: string;
+  gallery: string[];
+  discountPercent: number | null;
   featured: boolean;
   status: PublishStatus;
   specs?: ProductSpecs;
@@ -110,6 +112,9 @@ export interface FeaturedPiece {
   slug: string;
   image: string;
   className: string;
+  colors?: string;
+  featured?: boolean;
+  discountPercent?: number | null;
 }
 
 /** Everything the admin dashboard loads and edits (stored in Supabase). */

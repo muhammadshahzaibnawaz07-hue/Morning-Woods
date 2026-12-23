@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CardActions from "@/components/products/CardActions";
+import ProductCard from "@/components/products/ProductCard";
 import type { Category, Product } from "@/types";
 
 /**
@@ -33,22 +33,17 @@ export default function ProductCatalogue({
           ))}
         </div>
         <div className="grid">
-          {products.map((product) => {
-            const detailHref = "/products/" + product.slug;
-            return (
-              <article className={classFor(product.category)} key={product.id}>
-                <div className="pic">
-                  <Link href={detailHref} aria-haspopup="dialog">
-                    <img src={product.image} alt={product.name} />
-                  </Link>
-                </div>
-                <Link href={detailHref} aria-haspopup="dialog">
-                  <h3>{product.name}</h3>
-                </Link>
-                <CardActions slug={product.slug} name={product.name} showIcon />
-              </article>
-            );
-          })}
+          {products.map((product) => (
+            <ProductCard
+              key={product.id}
+              name={product.name}
+              slug={product.slug}
+              image={product.image}
+              colors={product.colors}
+              discountPercent={product.discountPercent}
+              className={classFor(product.category)}
+            />
+          ))}
           {products.length === 0 && <p className="empty-state">No products are published yet.</p>}
         </div>
       </section>

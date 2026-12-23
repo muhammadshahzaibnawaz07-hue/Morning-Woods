@@ -39,13 +39,13 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-footer nav a{font-size:14px;letter-spacing:.02em}
 .about-page .about-header nav a:hover,
 .about-page .about-header nav .active{color:var(--mw-primary);border-color:var(--mw-amber)}
-.about-page .about-nav-cta{background:var(--mw-primary);border-radius:3px;padding:13px 20px}
+.about-page .about-nav-cta{background:var(--mw-primary);border-radius:40px;padding:13px 20px}
 .about-page .about-nav-cta:hover{background:var(--mw-amber);color:#fff}
 .about-page .about-mobile-nav{display:none}
 .about-page h1,
 .about-page h2,
 .about-page h3,
-.about-page h4{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.035em}
+.about-page h4{font-family:Arial,Helvetica,sans-serif;font-weight:400;letter-spacing:-.035em}
 .about-page p{color:var(--mw-muted);line-height:1.8}
 .about-page .about-eyebrow{
   display:flex;
@@ -64,10 +64,10 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-hero{
   position:relative;
   display:flex;
-  min-height:min(790px,calc(100svh - 82px));
-  align-items:center;
-  overflow:hidden;
-  padding:100px clamp(26px,11vw,180px);
+    min-height: clamp(530px, 69svh, 860px);
+  align-items: center;
+  overflow: hidden;
+  padding: 60px clamp(26px, 11vw, 180px);
   color:var(--mw-ivory);
   background:#493b2c;
 }
@@ -90,15 +90,16 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-hero .about-eyebrow{color:#f2d8ab}
 .about-page .about-hero h1{
   margin:0;
-  font-size:clamp(54px,7.3vw,106px);
-  line-height:.99;
-  letter-spacing:-.055em;
+  font-size:clamp(48px,5.55vw,105px);
+  font-weight:500;
+  line-height:1.06;
+  letter-spacing:-.038em;
 }
 .about-page .about-hero-copy{
   max-width:540px;
   margin:27px 0 34px;
   color:rgba(255,253,248,.88);
-  font-size:clamp(16px,1.3vw,19px);
+  font-size:clamp(16px,1.23vw,21px);
   line-height:1.75;
 }
 .about-page .about-button{
@@ -109,7 +110,7 @@ html:has(body.about-page){overflow-x:clip}
   gap:28px;
   padding:14px 22px;
   border:1px solid var(--mw-primary);
-  border-radius:2px;
+  border-radius:40px;
   background:var(--mw-primary);
   color:#fffdf8;
   font-size:13px;
@@ -160,7 +161,7 @@ html:has(body.about-page){overflow-x:clip}
   bottom:7px;
   left:0;
   color:var(--mw-muted);
-  font-family:Georgia,"Times New Roman",serif;
+  font-family:Arial,Helvetica,sans-serif;
   font-size:13px;
   font-style:italic;
 }
@@ -180,7 +181,7 @@ html:has(body.about-page){overflow-x:clip}
   padding:3px 0 3px 22px;
   border-left:2px solid var(--mw-amber);
   color:var(--mw-primary);
-  font-family:Georgia,"Times New Roman",serif;
+  font-family:Arial,Helvetica,sans-serif;
   font-size:clamp(19px,2vw,25px);
   font-style:italic;
   line-height:1.45;
@@ -218,7 +219,7 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-belief p{margin:0;font-size:14px}
 .about-page .about-mission-image{position:relative;margin:0}
 .about-page .about-mission-image img{width:100%;height:620px;object-fit:cover}
-.about-page .about-mission-image figcaption{position:absolute;right:0;bottom:0;padding:14px 19px;background:var(--mw-ivory);color:var(--mw-primary);font-family:Georgia,"Times New Roman",serif;font-size:14px;font-style:italic}
+.about-page .about-mission-image figcaption{position:absolute;right:0;bottom:0;padding:14px 19px;background:var(--mw-ivory);color:var(--mw-primary);font-family:Arial,Helvetica,sans-serif;font-size:14px;font-style:italic}
 .about-page .about-promise{
   position:relative;
   overflow:hidden;
@@ -254,7 +255,7 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-why:has(.about-accordion details:nth-of-type(3)[open]) .about-why-image img:nth-of-type(3),
 .about-page .about-why:has(.about-accordion details:nth-of-type(4)[open]) .about-why-image img:nth-of-type(4),
 .about-page .about-why:has(.about-accordion details:nth-of-type(5)[open]) .about-why-image img:nth-of-type(5){opacity:1}
-.about-page .about-image-note{position:absolute;right:0;bottom:0;padding:14px 18px;background:var(--mw-ivory);color:var(--mw-primary);font-family:Georgia,"Times New Roman",serif;font-size:14px;font-style:italic}
+.about-page .about-image-note{position:absolute;right:0;bottom:0;padding:14px 18px;background:var(--mw-ivory);color:var(--mw-primary);font-family:Arial,Helvetica,sans-serif;font-size:14px;font-style:italic}
 .about-page .about-why-copy>h2{margin-bottom:15px}
 .about-page .about-why-intro{margin:0 0 28px;font-size:15px}
 .about-page .about-accordion{border-top:1px solid #d8cdbb}
@@ -282,7 +283,7 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-gallery-item>span{position:absolute;z-index:1;right:22px;bottom:20px;left:22px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:7px}
 .about-page .about-gallery-item small{grid-column:1/-1;color:#f0d7ac;font-size:9px;letter-spacing:.15em}
 .about-page .about-gallery-item small:before{display:none}
-.about-page .about-gallery-item strong{font-family:Georgia,"Times New Roman",serif;font-size:clamp(18px,2vw,25px);font-weight:400}
+.about-page .about-gallery-item strong{font-family:Arial,Helvetica,sans-serif;font-size:clamp(18px,2vw,25px);font-weight:400}
 .about-page .about-gallery-item i{font-size:20px;font-style:normal;transition:transform .3s}
 .about-page .about-gallery-item:hover i{transform:translate(3px,-3px)}
 .about-page .about-gallery-living{grid-row:span 2}
@@ -319,7 +320,7 @@ html:has(body.about-page){overflow-x:clip}
 .about-page .about-footer nav{justify-content:flex-end;flex-wrap:wrap;gap:12px 25px}
 .about-page .about-footer nav a{border:0;color:#f4ede3}
 .about-page .about-footer nav a:hover{color:#e4c28f}
-.about-page .about-footer-note{grid-column:2;color:#d4c7b7;font-family:Georgia,"Times New Roman",serif;font-size:13px;font-style:italic;text-align:right}
+.about-page .about-footer-note{grid-column:2;color:#d4c7b7;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-style:italic;text-align:right}
 .about-page a:focus-visible,
 .about-page summary:focus-visible{outline:2px solid var(--mw-amber);outline-offset:4px}
 @keyframes about-hero-arrive{from{transform:scale(1.055);opacity:.7}to{transform:scale(1);opacity:1}}
@@ -369,10 +370,10 @@ html:has(body.about-page){overflow-x:clip}
   .about-page .about-header .logo,
   .about-page .about-footer .logo{width:94px;height:56px}
   .about-page .about-header>.about-nav-cta{display:none}
-  .about-page .about-hero{min-height:640px;min-height:78svh;padding:90px 7vw 105px}
+  .about-page .about-hero{min-height:505px;min-height:72svh;padding:60px 7vw 80px}
   .about-page .about-hero:after{background:linear-gradient(90deg,rgba(36,27,19,.72),rgba(36,27,19,.35)),linear-gradient(0deg,rgba(36,27,19,.37),transparent 60%)}
   .about-page .about-hero-image{object-position:58% center}
-  .about-page .about-hero h1{font-size:clamp(46px,12vw,70px)}
+  .about-page .about-hero h1{font-size:10.9vw}
   .about-page .about-hero-copy{max-width:390px;margin:22px 0 27px;font-size:15px}
   .about-page .about-scroll{right:7vw;bottom:24px}
   .about-page .about-section{padding:72px 7vw}
@@ -502,7 +503,7 @@ html:has(body.about-page){overflow-x:clip}
   bottom:clamp(24px,4vw,64px);
   left:clamp(24px,4vw,70px);
   color:#fffdf8;
-  font-family:Georgia,"Times New Roman",serif;
+  font-family:Arial,Helvetica,sans-serif;
   font-size:clamp(18px,2.1vw,28px);
   font-style:italic;
 }
@@ -544,7 +545,7 @@ html:has(body.about-page){overflow-x:clip}
 .contact-page .contact-panel h1{
   margin:0;
   color:var(--contact-espresso);
-  font-family:Georgia,"Times New Roman",serif;
+  font-family:Arial,Helvetica,sans-serif;
   font-size:clamp(48px,5.2vw,76px);
   font-weight:400;
   letter-spacing:-.05em;
@@ -616,7 +617,7 @@ html:has(body.about-page){overflow-x:clip}
 .contact-page .contact-map-section{margin-top:32px}
 .contact-page .contact-map-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:12px}
 .contact-page .contact-map-heading .contact-eyebrow{margin-bottom:6px}
-.contact-page .contact-map-heading h2{margin:0;color:var(--contact-espresso);font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:400}
+.contact-page .contact-map-heading h2{margin:0;color:var(--contact-espresso);font-family:Arial,Helvetica,sans-serif;font-size:26px;font-weight:400}
 .contact-page .contact-map-frame{height:190px;overflow:hidden;background:#e8e0d1}
 .contact-page .contact-map-frame iframe{display:block;width:100%;height:100%;border:0}
 .contact-page .contact-directions{display:inline-flex;align-items:center;gap:15px;margin-top:13px;color:var(--contact-brown);font-size:12px;font-weight:600}
@@ -708,7 +709,7 @@ html:has(body.about-page){overflow-x:clip}
   border-radius:12px;
   background:#fff;
 }
-.mw-settings-form legend{padding:0 8px;color:#614b2b;font-family:Georgia,"Times New Roman",serif;font-size:21px}
+.mw-settings-form legend{padding:0 8px;color:#614b2b;font-family:Arial,Helvetica,sans-serif;font-size:21px}
 .mw-settings-form label{display:block;margin:10px 0 15px;color:#61574b;font-size:13px}
 .mw-settings-form input:not([type="checkbox"]):not([type="file"]),
 .mw-settings-form textarea{margin:7px 0 0}
