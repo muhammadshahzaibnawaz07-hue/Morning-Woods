@@ -15,6 +15,7 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
   const viewerRef = useRef<HTMLDialogElement>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
   const audioRef = useRef<HTMLButtonElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
 
   const sendControls = useCallback(() => {
     const frame = iframeRef.current;
@@ -70,8 +71,9 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
     const d = viewerRef.current;
     const v = playerRef.current;
     const sound = audioRef.current;
+    const playButton = playRef.current;
     const section = sectionRef.current;
-    if (!d || !v || !sound || !section) return;
+    if (!d || !v || !sound || !section || !playButton) return;
 
     let clips: string[] | null = null;
     let index = 0;
@@ -82,23 +84,65 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
       return iframeRef.current?.contentWindow || null;
     }
 
+    function hidePlayPrompt() {
+      playButton!.hidden = true;
+    }
+
+    function showPlayPrompt() {
+      d!.removeAttribute("data-loading");
+      playButton!.hidden = false;
+    }
+
     function play(direction: number) {
       if (!clips) return;
       index = (index + direction + clips.length) % clips.length;
+      hidePlayPrompt();
+      d!.setAttribute("data-loading", "");
       v!.src = clips[index];
+      v!.muted = false;
+      sound!.textContent = "Mute";
       if (direction && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         v!.animate(
           [{ transform: "translateY(" + direction * 100 + "%)" }, { transform: "translateY(0)" }],
           { duration: 420, easing: "ease-out" }
         );
       }
-      v!.play().catch((error: DOMException) => {
-        if (error.name === "NotAllowedError") {
-          v!.muted = true;
-          sound!.textContent = "Unmute";
-          v!.play().catch(() => {});
+      const started = v!.play();
+      if (!started) return;
+      started.then(
+        () => d!.removeAttribute("data-loading"),
+        (error: DOMException) => {
+          if (error && error.name === "AbortError") return;
+          d!.removeAttribute("data-loading");
+          if (error && error.name === "NotAllowedError") {
+            // Sound was blocked. Play muted at once, and let the viewer tap Unmute.
+            v!.muted = true;
+            sound!.textContent = "Unmute";
+            const retry = v!.play();
+            if (retry) retry.catch(() => showPlayPrompt());
+          } else {
+            showPlayPrompt();
+          }
         }
-      });
+      );
+    }
+
+    function onPlaying() {
+      d!.removeAttribute("data-loading");
+      hidePlayPrompt();
+    }
+
+    function onVideoError() {
+      showPlayPrompt();
+    }
+
+    function onPlayClick() {
+      hidePlayPrompt();
+      v!.muted = false;
+      sound!.textContent = "Mute";
+      if (!v!.getAttribute("src") && clips) v!.src = clips[index];
+      const started = v!.play();
+      if (started) started.catch(() => showPlayPrompt());
     }
 
     function step(direction: number) {
@@ -155,6 +199,8 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
       v!.pause();
       v!.removeAttribute("src");
       v!.load();
+      d!.removeAttribute("data-loading");
+      hidePlayPrompt();
       frameWindow()?.postMessage({ type: "resume", clip: index }, "*");
       clips = null;
     }
@@ -178,7 +224,10 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
     v.addEventListener("touchstart", onTouchStart, { passive: true });
     v.addEventListener("touchend", onTouchEnd);
     v.addEventListener("ended", onEnded);
+    v.addEventListener("playing", onPlaying);
+    v.addEventListener("error", onVideoError);
     sound.addEventListener("click", onSound);
+    playButton.addEventListener("click", onPlayClick);
     d.addEventListener("click", onBackdrop);
     d.addEventListener("close", onClose);
     const dismiss = d.querySelector<HTMLButtonElement>("#dismiss");
@@ -193,7 +242,10 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
       v.removeEventListener("touchstart", onTouchStart);
       v.removeEventListener("touchend", onTouchEnd);
       v.removeEventListener("ended", onEnded);
+      v.removeEventListener("playing", onPlaying);
+      v.removeEventListener("error", onVideoError);
       sound.removeEventListener("click", onSound);
+      playButton.removeEventListener("click", onPlayClick);
       d.removeEventListener("click", onBackdrop);
       d.removeEventListener("close", onClose);
       dismiss?.removeEventListener("click", onDismiss);
@@ -246,7 +298,10 @@ export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
       </section>
 
       <dialog id="viewer" ref={viewerRef} aria-label="Furniture reels">
-        <video ref={playerRef} playsInline />
+        <video ref={playerRef} playsInline preload="auto" />
+        <button id="viewerPlay" ref={playRef} type="button" hidden>
+          Play with sound
+        </button>
         <button id="dismiss" type="button" aria-label="Close">
           ×
         </button>
