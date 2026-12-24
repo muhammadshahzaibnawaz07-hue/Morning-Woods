@@ -1,6 +1,6 @@
 "use client";
 
-import { PROTOTYPE_MEDIA_COUNT, type DashboardStore } from "./useDashboardData";
+import type { DashboardStore } from "./useDashboardData";
 
 interface OverviewProps {
   store: DashboardStore;
@@ -8,17 +8,21 @@ interface OverviewProps {
   onAddProduct: () => void;
   onAddCategory: () => void;
   onAddReview: () => void;
+  onAddReel: () => void;
 }
 
 function dashboardPrice(value: number | null | undefined): string {
   return "PKR " + Number(value || 0).toLocaleString("en-US");
 }
 
-export default function OverviewModule({ store, onOpenModule, onAddProduct, onAddCategory, onAddReview }: OverviewProps) {
+export default function OverviewModule({ store, onOpenModule, onAddProduct, onAddCategory, onAddReview, onAddReel }: OverviewProps) {
   const { data } = store;
   const productCount = data.products.length;
   const categoryCount = data.categories.length;
   const reviewCount = data.reviews.length;
+  const mediaCount = new Set(
+    [...data.products.map((item) => item.image), ...data.categories.map((item) => item.image), ...data.reels.map((item) => item.video || item.poster)].filter(Boolean)
+  ).size;
   const publishedProducts = data.products.filter((item) => item.status === "published").length;
   const draftProducts = data.products.filter((item) => item.status === "draft").length;
   const publishedCategories = data.categories.filter((item) => item.status === "published").length;
@@ -77,7 +81,7 @@ export default function OverviewModule({ store, onOpenModule, onAddProduct, onAd
             </span>
             <h3 className="stat-title">Total Media</h3>
           </div>
-          <div className="stat-value" id="stat-total-media">{PROTOTYPE_MEDIA_COUNT}</div>
+          <div className="stat-value" id="stat-total-media">{mediaCount}</div>
           <p className="stat-note">Images and videos available</p>
         </article>
       </div>
@@ -149,6 +153,14 @@ export default function OverviewModule({ store, onOpenModule, onAddProduct, onAd
                 <span className="status-count" id="stat-published-reviews">{publishedReviews}</span>
               </div>
             </div>
+            <div className="status-group">
+              <h3 className="status-group__title">Reels</h3>
+              <div className="status-row">
+                <span className="status-dot is-live" aria-hidden="true"></span>
+                <span className="status-label">Published</span>
+                <span className="status-count" id="stat-published-reels">{data.reels.filter((item) => item.isPublished).length}</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -197,6 +209,19 @@ export default function OverviewModule({ store, onOpenModule, onAddProduct, onAd
             <span className="action-text">
               <strong>Add Review</strong>
               <small>Share a customer story</small>
+            </span>
+            <span className="action-arrow" aria-hidden="true">→</span>
+          </button>
+          <button type="button" className="action-btn" data-quick-action="reel" onClick={onAddReel}>
+            <span className="action-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="6" y="3" width="12" height="18" rx="2.5" />
+                <path d="M10 8l5 4-5 4V8z" />
+              </svg>
+            </span>
+            <span className="action-text">
+              <strong>Add Reel</strong>
+              <small>Share a new reel topic</small>
             </span>
             <span className="action-arrow" aria-hidden="true">→</span>
           </button>

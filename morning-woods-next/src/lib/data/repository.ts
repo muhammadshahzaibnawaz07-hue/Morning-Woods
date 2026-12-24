@@ -11,6 +11,7 @@ import {
   getProductBySlug as getLocalProductBySlug,
   products as localProducts
 } from "./products";
+import { reels as localReels } from "./reels";
 import { getPublishedFeaturedReviews } from "./reviews";
 import { defaultSettings, homeContent as localHomeContent } from "./site";
 import { getSupabasePublicServerClient } from "@/lib/supabase/server";
@@ -18,14 +19,17 @@ import {
   toCategory,
   toHomeContent,
   toProduct,
+  toReel,
   toReview,
   toSettings,
   type CategoryRow,
   type HomeContentRow,
   type ProductRow,
+  type ReelRow,
   type ReviewRow,
   type SettingsRow
 } from "@/lib/supabase/mappers";
+import type { Reel } from "@/types";
 import type {
   Category,
   CustomerReview,
@@ -130,6 +134,27 @@ async function getReviews(): Promise<CustomerReview[]> {
   }
 }
 
+async function getReels(): Promise<Reel[]> {
+  const client = getSupabasePublicServerClient();
+  if (!client) return localReels;
+  try {
+    const { data, error } = await client
+      .from("reels")
+      .select("*")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("id", { ascending: true });
+    if (error || !data) {
+      console.error("Supabase reels could not be loaded.", error?.message);
+      return localReels;
+    }
+    return (data as ReelRow[]).map(toReel);
+  } catch (error) {
+    console.error("Supabase reels could not be loaded.", error);
+    return localReels;
+  }
+}
+
 async function getSettings(): Promise<SiteSettings> {
   const client = getSupabasePublicServerClient();
   if (!client) return defaultSettings;
@@ -166,6 +191,7 @@ async function getFeaturedPieces(): Promise<FeaturedPiece[]> {
   const products = await getProducts();
   const bySlug = new Map(products.map((product) => [product.slug, product]));
   const pieces: FeaturedPiece[] = [];
+  // Fixed 6-card layout (in order).
   for (const { slug, className } of FEATURED_LAYOUT) {
     const product = bySlug.get(slug);
     if (product) {
@@ -183,6 +209,21 @@ async function getFeaturedPieces(): Promise<FeaturedPiece[]> {
     const fallback = localFeaturedPieces.find((piece) => piece.slug === slug);
     if (fallback) pieces.push({ ...fallback, className });
   }
+  // Any additional published products marked featured are appended below the fixed 6.
+  const featuredProducts = products.filter(
+    (product) => product.status === "published" && product.featured && !bySlug.get(product.slug)
+  );
+  for (const product of featuredProducts) {
+    pieces.push({
+      name: product.name,
+      slug: product.slug,
+      image: product.image,
+      className: "home-feature-card",
+      colors: product.colors,
+      featured: product.featured,
+      discountPercent: product.discountPercent
+    });
+  }
   return pieces;
 }
 
@@ -197,6 +238,7 @@ export const dataSource = {
   getProducts,
   getProductBySlug,
   getReviews,
+  getReels,
   getSettings,
   getHomeContent,
   getFeaturedPieces

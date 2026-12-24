@@ -1,24 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Category, CustomerReview, Product } from "@/types";
+import type { Category, CustomerReview, Product, Reel } from "@/types";
 import { useDashboardData } from "./useDashboardData";
 import AdminModal from "./AdminModal";
 import OverviewModule from "./OverviewModule";
 import CategoriesModule, { CategoryForm } from "./CategoriesModule";
 import ProductsModule, { ProductForm } from "./ProductsModule";
 import ReviewsModule, { ReviewForm } from "./ReviewsModule";
+import ReelsModule, { ReelForm } from "./ReelsModule";
 import MediaModule from "./MediaModule";
 import SocialLinksModule from "./SocialLinksModule";
 import ProfileModule from "./ProfileModule";
 
-type ModuleKey = "overview" | "categories" | "products" | "reviews" | "media" | "social-links" | "profile";
+type ModuleKey = "overview" | "categories" | "products" | "reviews" | "reels" | "media" | "social-links" | "profile";
 
 const MODULES: { key: ModuleKey; label: string; title: string; subtitle: string }[] = [
-  { key: "overview", label: "Overview", title: "Admin Dashboard", subtitle: "A quick look at your catalogue, reviews, and media." },
+  { key: "overview", label: "Overview", title: "Admin Dashboard", subtitle: "A quick look at your catalogue, reviews, reels, and media." },
   { key: "categories", label: "Categories", title: "Categories", subtitle: "Create and organise the groups for your furniture range." },
-  { key: "products", label: "Products", title: "Products", subtitle: "Add items, prices, details, and choose what visitors see." },
+  { key: "products", label: "Products", title: "Products", subtitle: "Add items, ratings, discounts, and choose what visitors see." },
   { key: "reviews", label: "Reviews", title: "Reviews", subtitle: "Manage the customer stories shown on the public homepage." },
+  { key: "reels", label: "Reels", title: "Reels", subtitle: "Add, edit, and delete the reel videos and topics shown on the homepage." },
   { key: "media", label: "Media", title: "Media", subtitle: "Browse the images and videos used across the website." },
   { key: "social-links", label: "Social Links", title: "Social Links", subtitle: "Manage the profile links shown in the footer and Contact page." },
   { key: "profile", label: "Profile", title: "Profile", subtitle: "Update your display name and check your owner email." }
@@ -42,6 +44,12 @@ const SIDEBAR_ICONS: Record<ModuleKey, React.ReactNode> = {
     </>
   ),
   reviews: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z" />,
+  reels: (
+    <>
+      <rect x="6" y="3" width="12" height="18" rx="2.5" />
+      <path d="M10 8l5 4-5 4V8z" />
+    </>
+  ),
   media: (
     <>
       <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -67,7 +75,8 @@ type ModalState =
   | { type: null }
   | { type: "category"; editing: Category | null }
   | { type: "product"; editing: Product | null }
-  | { type: "review"; editing: CustomerReview | null };
+  | { type: "review"; editing: CustomerReview | null }
+  | { type: "reel"; editing: Reel | null };
 
 export default function DashboardShell() {
   const store = useDashboardData();
@@ -146,7 +155,9 @@ export default function DashboardShell() {
         ? modal.editing ? "Edit Product" : "Add Product"
         : modal.type === "review"
           ? modal.editing ? "Edit Review" : "Add Review"
-          : "Edit item";
+          : modal.type === "reel"
+            ? modal.editing ? "Edit Reel" : "Add Reel"
+            : "Edit item";
 
   const modalSubtitle =
     modal.type === "category"
@@ -161,7 +172,11 @@ export default function DashboardShell() {
           ? modal.editing
             ? "Update this customer story and save your changes."
             : "Share a customer story on the public homepage."
-          : "";
+          : modal.type === "reel"
+            ? modal.editing
+              ? "Update the reel topic, video, or status."
+              : "Add a new reel and topic to the homepage filmstrip."
+            : "";
 
   return (
     <>
@@ -176,7 +191,7 @@ export default function DashboardShell() {
           </div>
           <nav className="sidebar-nav" aria-label="Dashboard modules">
             <p className="sidebar-label">Workspace</p>
-            {MODULES.slice(0, 6).map((item) => (
+            {MODULES.slice(0, 7).map((item) => (
               <button
                 key={item.key}
                 type="button"
@@ -302,6 +317,10 @@ export default function DashboardShell() {
                   showModule("reviews");
                   setModal({ type: "review", editing: null });
                 }}
+                onAddReel={() => {
+                  showModule("reels");
+                  setModal({ type: "reel", editing: null });
+                }}
               />
             )}
             {active === "categories" && (
@@ -329,6 +348,14 @@ export default function DashboardShell() {
                 onMessage={onReviewMessage}
               />
             )}
+            {active === "reels" && (
+              <ReelsModule
+                store={store}
+                editing={null}
+                onEdit={(reel) => setModal({ type: "reel", editing: reel })}
+                onNotify={notify}
+              />
+            )}
             {active === "media" && <MediaModule store={store} />}
             {active === "social-links" && <SocialLinksModule store={store} onNotify={notify} />}
             {active === "profile" && <ProfileModule store={store} onNotify={notify} />}
@@ -343,7 +370,7 @@ export default function DashboardShell() {
           open={modal.type !== null}
           title={modalTitle}
           subtitle={modalSubtitle}
-          wide={modal.type === "product" || modal.type === "review"}
+          wide={modal.type === "product" || modal.type === "review" || modal.type === "reel"}
           onClose={closeModal}
         >
           {modal.type === "category" && (
@@ -371,6 +398,15 @@ export default function DashboardShell() {
               editing={modal.editing}
               onDone={closeModal}
               onMessage={onReviewMessage}
+            />
+          )}
+          {modal.type === "reel" && (
+            <ReelForm
+              key={"reel-" + (modal.editing?.id ?? "new")}
+              store={store}
+              editing={modal.editing}
+              onDone={closeModal}
+              onNotify={notify}
             />
           )}
         </AdminModal>

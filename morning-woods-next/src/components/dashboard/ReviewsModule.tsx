@@ -76,9 +76,15 @@ export function ReviewForm({
       status,
       createdAt: editing ? editing.createdAt : new Date().toISOString()
     };
-    store.saveReview(review);
-    onMessage(editing ? "Review updated." : "Review added.", false);
-    onDone();
+    void (async () => {
+      const saved = await store.saveReview(review);
+      if (saved) {
+        onMessage(editing ? "Review updated." : "Review added.", false);
+        onDone();
+      } else {
+        onMessage("Review could not be saved. Check the database connection and try again.", true);
+      }
+    })();
   }
 
   return (
@@ -346,8 +352,9 @@ export default function ReviewsModule({ store, onEdit, message, messageIsError, 
                         className="mw-review-admin__text-action is-danger"
                         onClick={() => {
                           if (!window.confirm("Delete this review? This cannot be undone.")) return;
-                          store.deleteReview(review.id);
-                          onMessage("Review deleted.", false);
+                          void store.deleteReview(review.id).then((deleted) => {
+                            onMessage(deleted ? "Review deleted." : "Review could not be deleted.", !deleted);
+                          });
                         }}
                       >
                         Delete

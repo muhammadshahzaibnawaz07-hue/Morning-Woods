@@ -1,22 +1,25 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Category, CustomerReview, DashboardData, Product, SocialLinks } from "@/types";
+import type { Category, CustomerReview, DashboardData, Product, Reel, SocialLinks } from "@/types";
 import {
   categoryPayload,
   productPayload,
+  reelPayload,
   reviewPayload,
   toCategory,
   toProduct,
+  toReel,
   toReview,
   toSocialLinks,
   type CategoryRow,
   type ProductRow,
+  type ReelRow,
   type ReviewRow,
   type SettingsRow
 } from "./mappers";
 
 const EMPTY_SOCIALS: SocialLinks = { instagram: "", facebook: "", youtube: "", tiktok: "" };
 
-async function nextSortOrder(client: SupabaseClient, table: "categories" | "products"): Promise<number> {
+async function nextSortOrder(client: SupabaseClient, table: "categories" | "products" | "reels"): Promise<number> {
   const { data } = await client
     .from(table)
     .select("sort_order")
@@ -31,7 +34,7 @@ export async function loadDashboardData(
   client: SupabaseClient,
   user: { id: string; email: string } | null = null
 ): Promise<DashboardData> {
-  const [categoriesResult, productsResult, reviewsResult, settingsResult, profileResult] = await Promise.all([
+  const [categoriesResult, productsResult, reviewsResult, reelsResult, settingsResult, profileResult] = await Promise.all([
     client.from("categories").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
     client.from("products").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
     client
@@ -39,6 +42,7 @@ export async function loadDashboardData(
       .select("*")
       .order("created_at", { ascending: false })
       .order("id", { ascending: false }),
+    client.from("reels").select("*").order("sort_order", { ascending: true }).order("id", { ascending: true }),
     client.from("site_settings").select("*").eq("id", 1).maybeSingle(),
     user
       ? client.from("owner_profiles").select("display_name, email").eq("user_id", user.id).maybeSingle()
@@ -48,6 +52,7 @@ export async function loadDashboardData(
   if (categoriesResult.error) throw new Error(categoriesResult.error.message);
   if (productsResult.error) throw new Error(productsResult.error.message);
   if (reviewsResult.error) throw new Error(reviewsResult.error.message);
+  if (reelsResult.error) throw new Error(reelsResult.error.message);
   if (settingsResult.error) throw new Error(settingsResult.error.message);
   if (profileResult.error) throw new Error(profileResult.error.message);
 
@@ -58,6 +63,7 @@ export async function loadDashboardData(
     categories: ((categoriesResult.data || []) as CategoryRow[]).map(toCategory),
     products: ((productsResult.data || []) as ProductRow[]).map(toProduct),
     reviews: ((reviewsResult.data || []) as ReviewRow[]).map(toReview),
+    reels: ((reelsResult.data || []) as ReelRow[]).map(toReel),
     owner: {
       displayName: profile?.display_name || settingsRow?.admin_display_name || "Admin",
       email: user?.email || profile?.email || ""
@@ -224,4 +230,38 @@ export async function saveOwnerName(
     if (profileError) console.error("Owner profile could not be updated.", profileError.message);
   }
   return name;
+}
+
+export async function saveReel(client: SupabaseClient, reel: Reel): Promise<Reel> {
+  if (!reel.title.trim()) throw new Error("Reel topic is required.");
+  if (!reel.video.trim()) throw new Error("Reel video is required.");
+  const payload = reelPayload(reel);
+
+  if (reel.id) {
+    const { data, error } = await client
+      .from("reels")
+      .update(payload)
+      .eq("id", reel.id)
+      .select("*")
+      .single();
+    if (error) throw new Error(error.message);
+    return toReel(data as ReelRow);
+  }
+
+  const sortOrder =
+    Number.isFinite(Number(reel.sortOrder)) && Number(reel.sortOrder) > 0
+      ? Math.round(Number(reel.sortOrder))
+      : await nextSortOrder(client, "reels");
+  const { data, error } = await client
+    .from("reels")
+    .insert({ ...payload, sort_order: sortOrder })
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return toReel(data as ReelRow);
+}
+
+export async function deleteReel(client: SupabaseClient, id: number): Promise<void> {
+  const { error } = await client.from("reels").delete().eq("id", id);
+  if (error) throw new Error(error.message);
 }

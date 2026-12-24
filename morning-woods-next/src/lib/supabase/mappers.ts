@@ -4,6 +4,7 @@ import type {
   HomeContent,
   Product,
   ProductSpecs,
+  Reel,
   SiteSettings,
   SocialLinks
 } from "@/types";
@@ -38,6 +39,7 @@ export interface ProductRow {
   fallback_image_url: string | null;
   gallery_urls: string[] | null;
   discount_percent: number | string | null;
+  rating: number | string | null;
   featured: boolean;
   status: string;
   sort_order: number;
@@ -57,6 +59,15 @@ export interface ReviewRow {
   is_featured: boolean;
   status: string;
   created_at: string;
+}
+
+export interface ReelRow {
+  id: number;
+  title: string;
+  video_url: string;
+  poster_url: string;
+  sort_order: number;
+  is_published: boolean;
 }
 
 export interface SettingsRow {
@@ -112,6 +123,8 @@ export function toProduct(row: ProductRow): Product {
   const gallery = Array.isArray(row.gallery_urls)
     ? row.gallery_urls.filter((url): url is string => typeof url === "string" && url.trim() !== "")
     : [];
+  const rawRating = row.rating === null || row.rating === undefined ? NaN : Number(row.rating);
+  const rating = Number.isFinite(rawRating) ? Math.min(5, Math.max(1, Math.round(rawRating * 10) / 10)) : 5;
   return {
     id: Number(row.id),
     slug: row.slug,
@@ -128,6 +141,7 @@ export function toProduct(row: ProductRow): Product {
     image: row.image_url || row.fallback_image_url || "",
     gallery,
     discountPercent,
+    rating,
     featured: Boolean(row.featured),
     status: publishStatus(row.status),
     specs: specs && Object.keys(specs).length ? specs : { material, colors }
@@ -151,6 +165,17 @@ export function toReview(row: ReviewRow): CustomerReview {
     isFeatured: Boolean(row.is_featured),
     status: publishStatus(row.status),
     createdAt: row.created_at || new Date().toISOString()
+  };
+}
+
+export function toReel(row: ReelRow): Reel {
+  return {
+    id: Number(row.id),
+    title: row.title || "",
+    video: row.video_url || "",
+    poster: row.poster_url || "",
+    sortOrder: Number(row.sort_order) || 0,
+    isPublished: Boolean(row.is_published)
   };
 }
 
@@ -249,6 +274,10 @@ export function productPayload(product: Product, categoryId: number | null) {
       product.discountPercent !== null && Number.isFinite(Number(product.discountPercent))
         ? Math.min(90, Math.max(1, Math.round(Number(product.discountPercent))))
         : null,
+    rating:
+      product.rating !== null && product.rating !== undefined && Number.isFinite(Number(product.rating))
+        ? Math.min(5, Math.max(1, Math.round(Number(product.rating) * 10) / 10))
+        : 5,
     featured: Boolean(product.featured),
     status: publishStatus(product.status)
   };
@@ -268,5 +297,15 @@ export function reviewPayload(review: CustomerReview, relatedProductName: string
     related_product_name: relatedProductName,
     is_featured: Boolean(review.isFeatured),
     status: publishStatus(review.status)
+  };
+}
+
+export function reelPayload(reel: Reel) {
+  return {
+    title: reel.title.trim(),
+    video_url: reel.video.trim(),
+    poster_url: reel.poster.trim(),
+    sort_order: Number.isFinite(Number(reel.sortOrder)) ? Math.round(Number(reel.sortOrder)) : 0,
+    is_published: Boolean(reel.isPublished)
   };
 }

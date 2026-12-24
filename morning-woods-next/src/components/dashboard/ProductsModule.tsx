@@ -6,6 +6,13 @@ import type { DashboardStore } from "./useDashboardData";
 import { formatPrice, prepareImageForUpload } from "@/lib/images/compress";
 import { uploadImageFile } from "@/lib/images/upload-client";
 
+const STAR_PATH = "M10 1.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.6 1-5.8-4.2-4.1 5.8-.8L10 1.5z";
+
+function ratingStars(value: number): string {
+  const rounded = Math.min(5, Math.max(1, Math.round(value)));
+  return "★".repeat(rounded) + "☆".repeat(5 - rounded);
+}
+
 interface Props {
   store: DashboardStore;
   editing: Product | null;
@@ -46,6 +53,7 @@ export function ProductForm({
   const [discountPercent, setDiscountPercent] = useState(
     editing?.discountPercent ? String(editing.discountPercent) : ""
   );
+  const [rating, setRating] = useState(editing?.rating ?? 5);
   const galleryFileRef = useRef<HTMLInputElement>(null);
   const [shortDescription, setShortDescription] = useState(editing?.shortDescription || "");
   const [description, setDescription] = useState(editing?.description || "");
@@ -132,13 +140,20 @@ export function ProductForm({
       image: image.trim() || "/photos/9.jpg",
       gallery,
       discountPercent: discount,
+      rating,
       featured: featured === "yes",
       status,
       specs
     };
-    store.saveProduct(product);
-    onNotify(editing ? "Product updated." : "Product added.");
-    onDone();
+    void (async () => {
+      const saved = await store.saveProduct(product);
+      if (saved) {
+        onNotify(editing ? "Product updated." : "Product added.");
+        onDone();
+      } else {
+        onNotify("Product could not be saved. Check the database connection and try again.");
+      }
+    })();
   }
 
   return (
@@ -213,6 +228,24 @@ export function ProductForm({
             >
               None
             </button>
+          </div>
+        </div>
+        <div className="form-field form-field--wide">
+          <span className="form-field__label">Customer rating (stars shown on product card)</span>
+          <div className="rating-picker" role="group" aria-label="Customer rating">
+            {[1, 2, 3, 4, 5].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={"rating-picker__star" + (value <= Math.round(rating) ? " is-active" : "")}
+                aria-label={`${value} ${value === 1 ? "star" : "stars"}`}
+                aria-pressed={Math.round(rating) === value}
+                onClick={() => setRating(value)}
+              >
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d={STAR_PATH} /></svg>
+              </button>
+            ))}
+            <span className="rating-picker__value">{rating.toFixed(1)} / 5</span>
           </div>
         </div>
 
@@ -388,6 +421,7 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
                 <th>Product</th>
                 <th>Category</th>
                 <th>Discount</th>
+                <th>Rating</th>
                 <th>Featured</th>
                 <th>Status</th>
                 <th>Actions</th>
@@ -414,6 +448,10 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
                   </td>
                   <td>{product.category}</td>
                   <td>{product.discountPercent ? `${product.discountPercent}% off` : "—"}</td>
+                  <td className="rating-cell" title={`${product.rating.toFixed(1)} out of 5 stars`}>
+                    <span className="rating-cell__stars" aria-hidden="true">{ratingStars(product.rating)}</span>
+                    <small>{product.rating.toFixed(1)}</small>
+                  </td>
                   <td>{product.featured ? "Yes" : "No"}</td>
                   <td>
                     <span className={"status-pill " + (product.status === "published" ? "is-published" : "is-draft")}>
@@ -429,8 +467,9 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
                       className="text-action is-danger"
                       onClick={() => {
                         if (window.confirm("Delete this product?")) {
-                          store.deleteProduct(product.id);
-                          onNotify("Product deleted.");
+                          void store.deleteProduct(product.id).then((deleted) => {
+                            onNotify(deleted ? "Product deleted." : "Product could not be deleted.");
+                          });
                         }
                       }}
                     >

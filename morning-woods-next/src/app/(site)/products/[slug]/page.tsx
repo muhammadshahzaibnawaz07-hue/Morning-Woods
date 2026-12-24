@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import CatalogueScrollToTop from "@/components/products/CatalogueScrollToTop";
 import ProductCard from "@/components/products/ProductCard";
 import ProductGallery from "@/components/products/ProductGallery";
-import { buildSwatches } from "@/lib/data/product-colors";
+import { getProductRating } from "@/lib/data/product-ratings";
 import { getRelatedProducts } from "@/lib/data/related";
 import { dataSource } from "@/lib/data/repository";
 import { productWhatsAppLink } from "@/lib/data/site";
@@ -23,16 +23,16 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [product, settings, allProducts] = await Promise.all([
+  const [product, settings, allProducts, reviews] = await Promise.all([
     dataSource.getProductBySlug(slug),
     dataSource.getSettings(),
-    dataSource.getProducts()
+    dataSource.getProducts(),
+    dataSource.getReviews()
   ]);
   if (!product || product.status !== "published") notFound();
 
   const waHref = productWhatsAppLink(product.name, settings.whatsapp);
   const phone = settings.phone.replace(/\D/g, "");
-  const swatches = buildSwatches(product.colors);
   const related = getRelatedProducts(product, allProducts, 6);
   const hasDiscount = Boolean(product.discountPercent && product.discountPercent > 0);
 
@@ -79,17 +79,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
             <div className="mw-detail__finishes">
               <span className="mw-detail__label">Available finishes</span>
-              <div className="mw-detail__swatches">
-                {swatches.map((swatch) => (
-                  <span
-                    key={swatch.name}
-                    className="mw-detail__swatch"
-                    style={{ backgroundColor: swatch.hex }}
-                    title={swatch.name}
-                    aria-label={swatch.name}
-                  />
-                ))}
-              </div>
               <span className="mw-detail__finish-name">{product.colors || "Custom finishes"}</span>
             </div>
 
@@ -142,7 +131,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 name={item.name}
                 slug={item.slug}
                 image={item.image}
-                colors={item.colors}
+                rating={getProductRating(item.slug, item.name, reviews)}
                 discountPercent={item.discountPercent}
               />
             ))}

@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-
-const VIEWER_ORDER = [0, 1, 3, 2, 4];
+import type { Reel } from "@/types";
 
 /**
  * "Inside Morning Woods" reels. A rounded, full-bleed reel carousel inside
  * public/reels/filmstrip.html posts a "watch" message to open the #viewer
- * dialog with sound.
+ * dialog with sound. The published reels come from Supabase on the server.
  */
-export default function ReelsSection() {
+export default function ReelsSection({ reels = [] }: { reels?: Reel[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const visibleRef = useRef(true);
@@ -41,14 +40,30 @@ export default function ReelsSection() {
     observer?.observe(frame);
     const onVisibility = () => sendControls();
     document.addEventListener("visibilitychange", onVisibility);
-    frame.addEventListener("load", sendControls);
     sendControls();
     return () => {
       observer?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
-      frame.removeEventListener("load", sendControls);
     };
   }, [sendControls]);
+
+  // Send the published reels (topic, video, poster) to the filmstrip iframe.
+  const sendReels = useCallback(() => {
+    const frame = iframeRef.current;
+    if (!frame) return;
+    frame.contentWindow?.postMessage(
+      {
+        type: "reels",
+        reels: reels.map((reel) => ({
+          name: reel.title,
+          title: reel.title,
+          video: reel.video,
+          poster: reel.poster
+        }))
+      },
+      "*"
+    );
+  }, [reels]);
 
   // Viewer dialog and remote controls, from the prototype inline script.
   useEffect(() => {
@@ -94,9 +109,10 @@ export default function ReelsSection() {
 
     function onMessage(event: MessageEvent) {
       if (event.source !== frameWindow() || event.data?.type !== "watch" || d!.open) return;
-      const incoming = event.data.clips as string[];
-      clips = VIEWER_ORDER.map((n) => incoming[n]);
-      index = clips.indexOf(incoming[event.data.index]);
+      const incoming = Array.isArray(event.data.clips) ? (event.data.clips as string[]) : [];
+      if (!incoming.length) return;
+      clips = incoming;
+      index = Math.max(0, Math.min(clips.length - 1, Number(event.data.index) || 0));
       d!.showModal();
       v!.muted = false;
       sound!.textContent = "Mute";
@@ -139,7 +155,7 @@ export default function ReelsSection() {
       v!.pause();
       v!.removeAttribute("src");
       v!.load();
-      frameWindow()?.postMessage({ type: "resume", clip: VIEWER_ORDER[index] }, "*");
+      frameWindow()?.postMessage({ type: "resume", clip: index }, "*");
       clips = null;
     }
 
@@ -201,6 +217,10 @@ export default function ReelsSection() {
                 ref={iframeRef}
                 title="Morning Woods reels"
                 src="/reels/filmstrip.html"
+                onLoad={() => {
+                  sendReels();
+                  sendControls();
+                }}
                 style={{
                   position: "absolute",
                   inset: 0,

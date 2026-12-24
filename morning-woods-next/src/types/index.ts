@@ -34,6 +34,7 @@ export interface Product {
   image: string;
   gallery: string[];
   discountPercent: number | null;
+  rating: number;
   featured: boolean;
   status: PublishStatus;
   specs?: ProductSpecs;
@@ -59,6 +60,8 @@ export interface Reel {
   title: string;
   video: string;
   poster: string;
+  sortOrder: number;
+  isPublished: boolean;
 }
 
 export type MediaKind = "image" | "video";
@@ -122,6 +125,7 @@ export interface DashboardData {
   categories: Category[];
   products: Product[];
   reviews: CustomerReview[];
+  reels: Reel[];
   owner: OwnerProfile;
   settings: SocialLinks;
 }

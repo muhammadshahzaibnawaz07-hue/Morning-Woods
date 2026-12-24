@@ -9,21 +9,22 @@ import { dataSource } from "@/lib/data/repository";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [categories, reviews, homeContent, featuredPieces] = await Promise.all([
+  const [categories, reviews, homeContent, featuredPieces, reels] = await Promise.all([
     dataSource.getCategories(),
     dataSource.getReviews(),
     dataSource.getHomeContent(),
-    dataSource.getFeaturedPieces()
+    dataSource.getFeaturedPieces(),
+    dataSource.getReels()
   ]);
 
   return (
     <div id="index">
       <HouseTour />
       <CollectionsRail categories={categories.filter((category) => category.status === "published")} />
-      <FeaturedPieces pieces={featuredPieces} />
+      <FeaturedPieces pieces={featuredPieces} reviews={reviews} />
       <Stats items={homeContent.stats} />
       <ReviewsCarousel reviews={reviews} />
-      <ReelsSection />
+      <ReelsSection reels={reels} />
     </div>
   );
 }

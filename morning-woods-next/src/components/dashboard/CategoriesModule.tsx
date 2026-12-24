@@ -72,9 +72,15 @@ export function CategoryForm({
       status,
       image
     };
-    store.saveCategory(category);
-    onNotify(editing ? "Category updated." : "Category added.");
-    onDone();
+    void (async () => {
+      const saved = await store.saveCategory(category);
+      if (saved) {
+        onNotify(editing ? "Category updated." : "Category added.");
+        onDone();
+      } else {
+        onNotify("Category could not be saved. Check the database connection and try again.");
+      }
+    })();
   }
 
   return (
@@ -250,8 +256,9 @@ export default function CategoriesModule({ store, onEdit, onNotify }: Props) {
                       className="text-action is-danger"
                       onClick={() => {
                         if (window.confirm("Delete this category?")) {
-                          store.deleteCategory(category.id);
-                          onNotify("Category deleted.");
+                          void store.deleteCategory(category.id).then((deleted) => {
+                            onNotify(deleted ? "Category deleted." : "Category could not be deleted.");
+                          });
                         }
                       }}
                     >

@@ -1,16 +1,18 @@
 import { NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Category, CustomerReview, Product, ProductSpecs, SocialLinks } from "@/types";
+import type { Category, CustomerReview, Product, ProductSpecs, Reel, SocialLinks } from "@/types";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { getAuthUser } from "@/lib/supabase/auth-server";
 import {
   deleteCategory,
   deleteProduct,
+  deleteReel,
   deleteReview,
   patchReview,
   saveCategory,
   saveOwnerName,
   saveProduct,
+  saveReel,
   saveReview,
   saveSocialLinks
 } from "@/lib/supabase/dashboard-server";
@@ -100,6 +102,7 @@ function toProductInput(body: Record<string, unknown>): Product {
         : optionalNum(body.discountPercent) ?? null,
     featured: bool(body.featured),
     status: body.status === "published" ? "published" : "draft",
+    rating: optionalNum(body.rating) ?? 5,
     specs
   };
 }
@@ -121,7 +124,18 @@ function toReviewInput(body: Record<string, unknown>): CustomerReview {
   };
 }
 
-/** POST /api/dashboard/{categories|products|reviews|settings|profile} - create or update. */
+function toReelInput(body: Record<string, unknown>): Reel {
+  return {
+    id: num(body.id),
+    title: text(body.title),
+    video: text(body.video),
+    poster: text(body.poster),
+    sortOrder: num(body.sortOrder),
+    isPublished: body.isPublished === undefined ? true : bool(body.isPublished)
+  };
+}
+
+/** POST /api/dashboard/{categories|products|reviews|reels|settings|profile} - create or update. */
 export async function POST(request: Request, context: RouteContext) {
   const user = await getAuthUser();
   if (!user) return fail("Sign in is required.", 401);
@@ -139,6 +153,9 @@ export async function POST(request: Request, context: RouteContext) {
     }
     if (resource === "reviews") {
       return NextResponse.json(await saveReview(client, toReviewInput(body)));
+    }
+    if (resource === "reels") {
+      return NextResponse.json(await saveReel(client, toReelInput(body)));
     }
     if (resource === "settings") {
       const socials: SocialLinks = {
@@ -188,7 +205,7 @@ export async function PATCH(request: Request, context: RouteContext) {
   }
 }
 
-/** DELETE /api/dashboard/{categories|products|reviews}?id=123 */
+/** DELETE /api/dashboard/{categories|products|reviews|reels}?id=123 */
 export async function DELETE(request: Request, context: RouteContext) {
   const user = await getAuthUser();
   if (!user) return fail("Sign in is required.", 401);
@@ -209,6 +226,10 @@ export async function DELETE(request: Request, context: RouteContext) {
     }
     if (resource === "reviews") {
       await deleteReview(client, id);
+      return NextResponse.json({ ok: true });
+    }
+    if (resource === "reels") {
+      await deleteReel(client, id);
       return NextResponse.json({ ok: true });
     }
     return fail("Unknown dashboard resource.", 404);

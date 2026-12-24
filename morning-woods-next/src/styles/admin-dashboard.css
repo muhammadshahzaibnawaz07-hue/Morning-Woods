@@ -2236,6 +2236,132 @@
   border-color: #402c16;
 }
 
+/* Product rating picker & table rating */
+.admin-dashboard .rating-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.admin-dashboard .rating-picker__star {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #d8cec0;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.admin-dashboard .rating-picker__star svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.admin-dashboard .rating-picker__star:hover {
+  transform: scale(1.1);
+}
+
+.admin-dashboard .rating-picker__star.is-active {
+  color: #c58b3c;
+}
+
+.admin-dashboard .rating-picker__star:focus-visible {
+  outline: 2px solid #402c16;
+  outline-offset: 2px;
+}
+
+.admin-dashboard .rating-picker__value {
+  margin-left: 8px;
+  color: #3b332b;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-dashboard .rating-cell {
+  white-space: nowrap;
+}
+
+.admin-dashboard .rating-cell__stars {
+  color: #c58b3c;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+
+.admin-dashboard .rating-cell small {
+  margin-left: 6px;
+  color: #6f6355;
+  font-size: 12px;
+}
+
+/* Reels module */
+.admin-dashboard #module-reels .admin-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.admin-dashboard .form-field__hint {
+  margin-top: 4px;
+  color: #877a6a;
+  font-size: 12px;
+}
+
+.admin-dashboard .reel-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.admin-dashboard .reel-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.admin-dashboard .reel-preview {
+  width: min(180px, 100%);
+  aspect-ratio: 9 / 16;
+  margin-top: 12px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #241f1a;
+}
+
+.admin-dashboard .reel-poster-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.admin-dashboard #reels-table-body .product-cell img,
+.admin-dashboard #reels-table-body .product-cell video {
+  width: 48px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #241f1a;
+  flex-shrink: 0;
+}
+
+@media (max-width: 680px) {
+  .admin-dashboard #module-reels .admin-heading-actions {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin-dashboard *,
   .admin-dashboard *::before,

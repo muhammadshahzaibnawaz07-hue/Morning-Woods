@@ -38,6 +38,7 @@ function product(
     image,
     gallery: companionPhoto(image),
     discountPercent,
+    rating: 5,
     featured,
     status: "published",
     specs: { material, colors }

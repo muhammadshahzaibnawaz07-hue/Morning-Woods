@@ -7,11 +7,12 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Products" };
 
 export default async function ProductsPage() {
-  const [allProducts, allCategories] = await Promise.all([
+  const [allProducts, allCategories, reviews] = await Promise.all([
     dataSource.getProducts(),
-    dataSource.getCategories()
+    dataSource.getCategories(),
+    dataSource.getReviews()
   ]);
   const products = allProducts.filter((product) => product.status === "published");
   const categories = allCategories.filter((category) => category.status === "published");
-  return <ProductCatalogue products={products} categories={categories} />;
+  return <ProductCatalogue products={products} categories={categories} reviews={reviews} />;
 }

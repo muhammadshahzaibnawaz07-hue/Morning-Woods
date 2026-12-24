@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { buildSwatches } from "@/lib/data/product-colors";
+
+const STAR_PATH = "M10 1.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.6 1-5.8-4.2-4.1 5.8-.8L10 1.5z";
 
 export type ProductCardProps = {
   name: string;
   slug: string;
   image: string;
-  colors?: string;
+  rating?: number;
   discountPercent?: number | null;
   className?: string;
 };
@@ -17,15 +18,14 @@ export default function ProductCard({
   name,
   slug,
   image,
-  colors,
+  rating = 5,
   discountPercent = null,
   className = "",
 }: ProductCardProps) {
   const [saved, setSaved] = useState(false);
-  const swatches = buildSwatches(colors);
-  const [activeSwatch, setActiveSwatch] = useState(swatches[0]?.name ?? "");
   const href = `/products/${slug}`;
   const hasDiscount = Boolean(discountPercent && discountPercent > 0);
+  const score = Math.round(Math.min(5, Math.max(1, rating)) * 10) / 10;
 
   return (
     <article className={`mw-product-card${className ? ` ${className}` : ""}`}>
@@ -65,22 +65,31 @@ export default function ProductCard({
         <h3 className="mw-product-card__title">{name}</h3>
 
         <div className="mw-product-card__footer">
-          <div className="mw-product-card__swatches" role="radiogroup" aria-label={`Available finishes for ${name}`}>
-            {swatches.map((swatch) => {
-              const isActive = activeSwatch === swatch.name;
-              return (
-                <button
-                  key={swatch.name}
-                  type="button"
-                  role="radio"
-                  aria-label={swatch.name}
-                  aria-checked={isActive}
-                  className={"mw-product-card__swatch" + (isActive ? " is-active" : "")}
-                  style={{ backgroundColor: swatch.hex }}
-                  onClick={() => setActiveSwatch(swatch.name)}
-                />
-              );
-            })}
+          <div
+            className="mw-product-card__rating"
+            role="img"
+            aria-label={`Customer rating: ${score.toFixed(1)} out of 5 stars`}
+          >
+            <span className="mw-product-card__rating-label">Customer rating</span>
+            <span className="mw-product-card__rating-row">
+              <span className="mw-product-card__stars" aria-hidden="true">
+                {[0, 1, 2, 3, 4].map((index) => {
+                  const fill = Math.min(1, Math.max(0, score - index));
+                  return (
+                    <span className="mw-product-card__star" key={index}>
+                      <svg viewBox="0 0 20 20" aria-hidden="true"><path d={STAR_PATH} /></svg>
+                      <span
+                        className="mw-product-card__star-fill"
+                        style={{ width: `${fill * 100}%` }}
+                      >
+                        <svg viewBox="0 0 20 20" aria-hidden="true"><path d={STAR_PATH} /></svg>
+                      </span>
+                    </span>
+                  );
+                })}
+              </span>
+              <span className="mw-product-card__score">{score.toFixed(1)}</span>
+            </span>
           </div>
         </div>
       </div>

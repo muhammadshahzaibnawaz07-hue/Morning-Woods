@@ -1,12 +1,19 @@
 import Link from "next/link";
 import ProductCard from "@/components/products/ProductCard";
-import type { FeaturedPiece } from "@/types";
+import { getProductRating } from "@/lib/data/product-ratings";
+import type { CustomerReview, FeaturedPiece } from "@/types";
 
 /**
  * Homepage "Featured pieces" grid: the three prototype cards plus the three
  * extra cards that site.js appends on the prototype home page.
  */
-export default function FeaturedPieces({ pieces }: { pieces: FeaturedPiece[] }) {
+export default function FeaturedPieces({
+  pieces,
+  reviews = []
+}: {
+  pieces: FeaturedPiece[];
+  reviews?: CustomerReview[];
+}) {
   return (
     <section>
       <div className="heading">
@@ -22,7 +29,7 @@ export default function FeaturedPieces({ pieces }: { pieces: FeaturedPiece[] }) 
             name={piece.name}
             slug={piece.slug}
             image={piece.image}
-            colors={piece.colors}
+            rating={getProductRating(piece.slug, piece.name, reviews)}
             discountPercent={piece.discountPercent}
             className={piece.className}
           />

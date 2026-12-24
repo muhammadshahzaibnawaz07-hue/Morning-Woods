@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Category, CustomerReview, DashboardData, Product, SocialLinks } from "@/types";
+import type { Category, CustomerReview, DashboardData, Product, Reel, SocialLinks } from "@/types";
 
 /** Prototype counts 16 catalogue photos in the "Total Media" card. */
 export const PROTOTYPE_MEDIA_COUNT = 16;
@@ -13,6 +13,7 @@ function emptyData(): DashboardData {
     categories: [],
     products: [],
     reviews: [],
+    reels: [],
     owner: { displayName: "Admin", email: "" },
     settings: { ...EMPTY_SOCIALS }
   };
@@ -194,6 +195,43 @@ export function useDashboardData() {
     }
   }, []);
 
+  const saveReel = useCallback(async (reel: Reel): Promise<boolean> => {
+    try {
+      const saved = await api<Reel>("/api/dashboard/reels", {
+        method: "POST",
+        body: JSON.stringify(reel)
+      });
+      setData((current) => {
+        const existing = current.reels.some((item) => item.id === saved.id);
+        const reels = existing
+          ? current.reels.map((item) => (item.id === saved.id ? saved : item))
+          : [...current.reels, saved];
+        reels.sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id);
+        return { ...current, reels };
+      });
+      return true;
+    } catch (error) {
+      console.error("Morning Woods reel could not be saved.", error);
+      return false;
+    }
+  }, []);
+
+  const deleteReel = useCallback(async (id: number): Promise<boolean> => {
+    try {
+      await api<{ ok: boolean }>("/api/dashboard/reels?id=" + encodeURIComponent(String(id)), {
+        method: "DELETE"
+      });
+      setData((current) => ({
+        ...current,
+        reels: current.reels.filter((item) => item.id !== id)
+      }));
+      return true;
+    } catch (error) {
+      console.error("Morning Woods reel could not be deleted.", error);
+      return false;
+    }
+  }, []);
+
   const saveSettings = useCallback(async (settings: SocialLinks): Promise<boolean> => {
     try {
       const saved = await api<SocialLinks>("/api/dashboard/settings", {
@@ -235,6 +273,8 @@ export function useDashboardData() {
     saveReview,
     updateReview,
     deleteReview,
+    saveReel,
+    deleteReel,
     saveSettings,
     saveOwnerName
   };

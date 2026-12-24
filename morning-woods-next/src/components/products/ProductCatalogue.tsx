@@ -1,5 +1,6 @@
 import ProductCard from "@/components/products/ProductCard";
-import type { Category, Product } from "@/types";
+import { getProductRating } from "@/lib/data/product-ratings";
+import type { Category, CustomerReview, Product } from "@/types";
 
 /**
  * Product catalogue, ported from the live prototype #products route:
@@ -8,10 +9,12 @@ import type { Category, Product } from "@/types";
  */
 export default function ProductCatalogue({
   products,
-  categories
+  categories,
+  reviews = []
 }: {
   products: Product[];
   categories: Category[];
+  reviews?: CustomerReview[];
 }) {
   function classFor(categoryName: string): string {
     const index = categories.findIndex((category) => category.name === categoryName);
@@ -38,7 +41,7 @@ export default function ProductCatalogue({
               name={product.name}
               slug={product.slug}
               image={product.image}
-              colors={product.colors}
+              rating={getProductRating(product.slug, product.name, reviews)}
               discountPercent={product.discountPercent}
               className={classFor(product.category)}
             />
