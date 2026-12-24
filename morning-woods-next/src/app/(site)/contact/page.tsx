@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { dataSource } from "@/lib/data/repository";
 import { whatsappLink } from "@/lib/data/site";
+import "@/styles/contact-faq.css";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +10,34 @@ export const metadata: Metadata = {
   description:
     "Connect with Morning Woods to discover thoughtfully designed furniture and create a more beautiful home."
 };
+
+const faqs = [
+  {
+    question: "How can I enquire about a piece?",
+    answer:
+      "Reach us on WhatsApp, by phone, or by email with the product name or a photo. Our team will share current pricing, availability, and finish options."
+  },
+  {
+    question: "Can I request custom sizes or finishes?",
+    answer:
+      "Yes. Share your preferred dimensions, fabric, and finish, and we will discuss what is possible for your piece before work begins."
+  },
+  {
+    question: "Can I visit your showroom?",
+    answer:
+      "You are welcome to see our furniture in person. Use the map above for our location, or contact us to confirm visiting hours."
+  },
+  {
+    question: "How long does delivery take?",
+    answer:
+      "Timelines depend on whether a piece is in stock or made to order. Send us your requirements and we will give you an estimated delivery window."
+  },
+  {
+    question: "Do you offer guidance on caring for my furniture?",
+    answer:
+      "Yes. Tell us the piece and its material, and we will share practical care advice to help it look its best for years to come."
+  }
+];
 
 function safeHttps(value: string, hosts: string[]): string {
   try {
@@ -98,6 +127,52 @@ export default async function ContactPage() {
           )}
         </div>
       </section>
+      <section className="contact-faq" aria-labelledby="contact-faq-title">
+        <div className="contact-faq-inner">
+          <div className="contact-faq-head">
+            <small>Frequently asked questions</small>
+            <h2 id="contact-faq-title">
+              Answers before <span>you reach out.</span>
+            </h2>
+            <p>
+              A few quick answers about enquiries, custom options, showroom visits, and delivery.
+            </p>
+          </div>
+          <div className="contact-faq-list">
+            {faqs.map(({ question, answer }, index) => (
+              <details key={question} name="contact-faq" open={index === 0}>
+                <summary>
+                  <span className="contact-faq-index">0{index + 1}</span>
+                  <span className="contact-faq-question">{question}</span>
+                  <svg
+                    className="contact-faq-chevron"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </summary>
+                <div className="contact-faq-answer">
+                  <p>{answer}</p>
+                </div>
+              </details>
+            ))}
+          </div>
+          <div className="contact-faq-foot">
+            <a className="btn" href={waHref} target="_blank" rel="noopener noreferrer">
+              Still have a question? Ask us on WhatsApp <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       {mapEmbed ? (
         <section>
           <iframe title="Showroom location" src={mapEmbed} loading="lazy" />

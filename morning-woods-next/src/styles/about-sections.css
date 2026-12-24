@@ -1,0 +1,436 @@
+/* About page — mission & vision, service standards, and process sections */
+
+.about-page .about-container {
+  max-width: 1380px;
+  margin: 0 auto;
+}
+
+.about-page .about-purpose-head h2,
+.about-page .about-standards-head h2,
+.about-page .about-workflow-head h2 {
+  margin: 0;
+  font-size: clamp(40px, 4.4vw, 66px);
+  line-height: 1.08;
+}
+
+.about-page .about-purpose-head h2 span,
+.about-page .about-standards-head h2 span,
+.about-page .about-workflow-head h2 span {
+  color: var(--mw-amber, #AB640E);
+}
+
+/* ── What guides us / Our mission & vision ───────────────────────────────── */
+
+.about-page .about-purpose {
+  border-top: 1px solid #e9dfd0;
+  background: var(--mw-cream, #FAF7F0);
+}
+
+.about-page .about-purpose-head {
+  max-width: 720px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+.about-page .about-purpose-head .about-eyebrow {
+  justify-content: center;
+}
+
+.about-page .about-purpose-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.about-page .about-purpose-card {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(28px, 3.4vw, 46px);
+  border: 1px solid #e2d6c3;
+  border-radius: 16px;
+  background: var(--mw-ivory, #FFFDF8);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.about-page .about-purpose-card:hover {
+  border-color: #c9a56b;
+  box-shadow: 0 16px 40px rgba(48, 37, 27, .08);
+}
+
+.about-page .about-purpose-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.about-page .about-purpose-icon {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid #e2d6c3;
+  border-radius: 14px;
+  background: var(--mw-beige, #F1E1C5);
+  color: var(--mw-amber, #AB640E);
+}
+
+.about-page .about-purpose-icon svg,
+.about-page .about-standard-icon svg,
+.about-page .about-step-node svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.about-page .about-purpose-index {
+  color: var(--mw-amber, #AB640E);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+}
+
+.about-page .about-purpose-card h3 {
+  margin: 0 0 14px;
+  color: var(--mw-primary, #614B2B);
+  font-size: 26px;
+}
+
+.about-page .about-purpose-card p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* ── Our service standards ───────────────────────────────────────────────── */
+
+.about-page .about-standards {
+  background: var(--mw-ivory, #FFFDF8);
+}
+
+.about-page .about-standards-head,
+.about-page .about-workflow-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: clamp(32px, 5vw, 80px);
+  margin-bottom: 48px;
+}
+
+.about-page .about-standards-head h2,
+.about-page .about-workflow-head h2 {
+  max-width: 720px;
+}
+
+.about-page .about-standards-head > p,
+.about-page .about-workflow-head > p {
+  max-width: 360px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.about-page .about-standards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-page .about-standard {
+  padding: 30px 28px 32px;
+  border: 1px solid #e2d6c3;
+  border-radius: 14px;
+  background: var(--mw-cream, #FAF7F0);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+
+.about-page .about-standard:hover {
+  border-color: #c9a56b;
+  box-shadow: 0 14px 34px rgba(48, 37, 27, .08);
+}
+
+.about-page .about-standard-icon {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  background: var(--mw-beige, #F1E1C5);
+  color: var(--mw-amber, #AB640E);
+}
+
+.about-page .about-standard-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.about-page .about-standard h3 {
+  margin: 0 0 10px;
+  color: var(--mw-primary, #614B2B);
+  font-size: 19px;
+}
+
+.about-page .about-standard p {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* ── Our process ─────────────────────────────────────────────────────────── */
+
+.about-page .about-workflow {
+  color: var(--mw-ivory, #FFFDF8);
+  background: #3b2606;
+}
+
+.about-page .about-workflow .about-eyebrow {
+  color: #e4c28f;
+}
+
+.about-page .about-workflow-head {
+  margin-bottom: 64px;
+}
+
+.about-page .about-workflow-head h2 {
+  color: var(--mw-ivory, #FFFDF8);
+}
+
+.about-page .about-workflow-head h2 span {
+  color: #e4c28f;
+}
+
+.about-page .about-workflow-head > p {
+  color: #d0c5b5;
+}
+
+.about-page .about-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.about-page .about-steps:before {
+  position: absolute;
+  top: 27px;
+  right: 10%;
+  left: 10%;
+  height: 1px;
+  background: rgba(241, 225, 197, .28);
+  content: "";
+}
+
+.about-page .about-step {
+  position: relative;
+}
+
+.about-page .about-step-node {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid rgba(241, 225, 197, .38);
+  border-radius: 50%;
+  background: #3e3023;
+  color: #e4c28f;
+}
+
+.about-page .about-step-node svg {
+  width: 22px;
+  height: 22px;
+}
+
+.about-page .about-step-copy {
+  margin-top: 26px;
+}
+
+.about-page .about-step-index {
+  display: block;
+  margin-bottom: 10px;
+  color: #e4c28f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.about-page .about-step h3 {
+  margin: 0 0 10px;
+  color: var(--mw-ivory, #FFFDF8);
+  font-size: 19px;
+}
+
+.about-page .about-step p {
+  margin: 0;
+  color: #d0c5b5;
+  font-size: 13px;
+}
+
+/* ── Reveal stagger (works with AboutEffects) ────────────────────────────── */
+
+.about-page.about-motion-ready .about-purpose-card:nth-child(2),
+.about-page.about-motion-ready .about-standard:nth-child(2),
+.about-page.about-motion-ready .about-standard:nth-child(5),
+.about-page.about-motion-ready .about-step:nth-child(2) {
+  transition-delay: .08s;
+}
+
+.about-page.about-motion-ready .about-standard:nth-child(3),
+.about-page.about-motion-ready .about-standard:nth-child(6),
+.about-page.about-motion-ready .about-step:nth-child(3) {
+  transition-delay: .16s;
+}
+
+.about-page.about-motion-ready .about-step:nth-child(4) {
+  transition-delay: .24s;
+}
+
+.about-page.about-motion-ready .about-step:nth-child(5) {
+  transition-delay: .32s;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .about-page .about-standards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-page .about-workflow-head > p,
+  .about-page .about-standards-head > p {
+    max-width: 320px;
+  }
+}
+
+@media (max-width: 980px) {
+  .about-page .about-purpose-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .about-page .about-standards-head,
+  .about-page .about-workflow-head {
+    display: block;
+  }
+
+  .about-page .about-standards-head h2,
+  .about-page .about-workflow-head h2 {
+    margin-bottom: 18px;
+  }
+
+  .about-page .about-standards-head > p,
+  .about-page .about-workflow-head > p {
+    max-width: 540px;
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .about-page .about-workflow-head {
+    margin-bottom: 44px;
+  }
+
+  .about-page .about-steps {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .about-page .about-steps:before {
+    top: 27px;
+    right: auto;
+    bottom: 27px;
+    left: 26px;
+    width: 1px;
+    height: auto;
+  }
+
+  .about-page .about-step {
+    display: grid;
+    grid-template-columns: 54px minmax(0, 1fr);
+    align-items: start;
+    gap: 22px;
+    padding-bottom: 34px;
+  }
+
+  .about-page .about-step:last-child {
+    padding-bottom: 0;
+  }
+
+  .about-page .about-step-copy {
+    margin-top: 2px;
+  }
+}
+
+@media (max-width: 680px) {
+  .about-page .about-purpose-head {
+    margin-bottom: 36px;
+    text-align: left;
+  }
+
+  .about-page .about-purpose-head .about-eyebrow {
+    justify-content: flex-start;
+  }
+
+  .about-page .about-purpose-head h2,
+  .about-page .about-standards-head h2,
+  .about-page .about-workflow-head h2 {
+    font-size: clamp(36px, 9vw, 52px);
+  }
+
+  .about-page .about-purpose-card {
+    padding: 26px 22px;
+  }
+
+  .about-page .about-purpose-top {
+    margin-bottom: 22px;
+  }
+
+  .about-page .about-purpose-card h3 {
+    font-size: 22px;
+  }
+
+  .about-page .about-standards-head,
+  .about-page .about-workflow-head {
+    margin-bottom: 30px;
+  }
+
+  .about-page .about-standards-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .about-page .about-standard {
+    padding: 24px 20px;
+  }
+
+  .about-page .about-step {
+    gap: 16px;
+    padding-bottom: 28px;
+  }
+
+  .about-page .about-steps:before {
+    left: 26px;
+  }
+
+  .about-page .about-step-node {
+    width: 52px;
+    height: 52px;
+  }
+
+  .about-page .about-step h3 {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page .about-purpose-card,
+  .about-page .about-standard {
+    transition: none;
+  }
+}

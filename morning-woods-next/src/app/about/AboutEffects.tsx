@@ -6,10 +6,12 @@ const REVEAL_SELECTOR = [
   ".about-story-photos",
   ".about-story-copy",
   ".about-stat",
-  ".about-promise-heading",
-  ".about-value",
-  ".about-faq-heading",
-  ".about-faq .about-accordion"
+  ".about-purpose-head",
+  ".about-purpose-card",
+  ".about-standards-head",
+  ".about-standard",
+  ".about-workflow-head",
+  ".about-step"
 ].join(", ");
 
 /**

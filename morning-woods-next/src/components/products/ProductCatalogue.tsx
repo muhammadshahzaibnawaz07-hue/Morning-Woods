@@ -1,4 +1,3 @@
-import Link from "next/link";
 import ProductCard from "@/components/products/ProductCard";
 import type { Category, Product } from "@/types";
 
@@ -25,7 +24,7 @@ export default function ProductCatalogue({
         <small>The collection</small>
         <h1>All Products</h1>
         <div className="filters">
-          <Link href="/products">All products</Link>
+          <a id="allproducts" href="#allproducts">All products</a>
           {categories.map((category) => (
             <a id={category.name} href={"#" + category.name} key={category.id}>
               {category.name}
