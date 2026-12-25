@@ -4,15 +4,24 @@ import AboutEffects from "./AboutEffects";
 import SiteFooter from "@/components/layout/SiteFooter";
 import WhatsAppBubble from "@/components/layout/WhatsAppBubble";
 import { dataSource } from "@/lib/data/repository";
+import { pageMetadata } from "@/lib/seo";
 import "@/styles/about-sections.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "About Us | Morning Woods – Timeless Furniture & Craftsmanship" },
+export const metadata: Metadata = pageMetadata({
+  title: "About Us | Morning Woods – Timeless Furniture & Craftsmanship",
+  absolute: true,
   description:
-    "Discover Morning Woods, our passion for thoughtful furniture design, skilled craftsmanship, lasting comfort, and creating beautiful spaces for modern homes."
-};
+    "Discover Morning Woods, our passion for thoughtful furniture design, skilled craftsmanship, lasting comfort, and creating beautiful spaces for modern homes.",
+  path: "/about",
+  keywords: [
+    "about Morning Woods",
+    "furniture craftsmanship",
+    "timeless furniture",
+    "custom furniture"
+  ]
+});
 
 type IconName =
   | "target"

@@ -1,15 +1,24 @@
 import type { Metadata } from "next";
 import { dataSource } from "@/lib/data/repository";
 import { whatsappLink } from "@/lib/data/site";
+import { pageMetadata } from "@/lib/seo";
 import "@/styles/contact-faq.css";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: { absolute: "Contact | Morning Woods" },
+export const metadata: Metadata = pageMetadata({
+  title: "Contact | Morning Woods",
+  absolute: true,
   description:
-    "Connect with Morning Woods to discover thoughtfully designed furniture and create a more beautiful home."
-};
+    "Connect with Morning Woods to discover thoughtfully designed furniture and create a more beautiful home.",
+  path: "/contact",
+  keywords: [
+    "contact Morning Woods",
+    "Morning Woods showroom",
+    "custom furniture",
+    "furniture enquiry"
+  ]
+});
 
 const faqs = [
   {

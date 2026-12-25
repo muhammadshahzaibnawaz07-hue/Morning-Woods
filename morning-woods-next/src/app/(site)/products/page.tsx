@@ -1,10 +1,25 @@
 import type { Metadata } from "next";
 import ProductCatalogue from "@/components/products/ProductCatalogue";
 import { dataSource } from "@/lib/data/repository";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Products" };
+export const metadata: Metadata = pageMetadata({
+  title: "Products",
+  description:
+    "Browse Morning Woods furniture: sofas, chairs, beds, tables, wardrobes and dining sets. See prices, ratings and current offers.",
+  path: "/products",
+  keywords: [
+    "Morning Woods products",
+    "sofas",
+    "chairs",
+    "beds",
+    "tables",
+    "wardrobes",
+    "dining sets"
+  ]
+});
 
 export default async function ProductsPage() {
   const [allProducts, allCategories, reviews] = await Promise.all([

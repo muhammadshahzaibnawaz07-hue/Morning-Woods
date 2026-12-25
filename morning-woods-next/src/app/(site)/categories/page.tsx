@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { dataSource } from "@/lib/data/repository";
+import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Categories" };
+export const metadata: Metadata = pageMetadata({
+  title: "Categories",
+  description:
+    "Explore Morning Woods furniture categories: sofas, chairs, beds, tables, wardrobes, dining sets and more for every room.",
+  path: "/categories"
+});
 
 export default async function CategoriesPage() {
   const categories = (await dataSource.getCategories()).filter(

@@ -8,6 +8,7 @@ import { getProductRating } from "@/lib/data/product-ratings";
 import { getRelatedProducts } from "@/lib/data/related";
 import { dataSource } from "@/lib/data/repository";
 import { productWhatsAppLink } from "@/lib/data/site";
+import { defaultDescription, pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await dataSource.getProductBySlug(slug);
-  return { title: product ? product.name : "Product not found" };
+  if (!product) return { title: "Product not found" };
+  const description = product.shortDescription || product.description || defaultDescription;
+  return pageMetadata({
+    title: product.name,
+    description,
+    path: "/products/" + product.slug,
+    image: product.image,
+    keywords: [
+      product.name,
+      product.category,
+      "Morning Woods",
+      "Morning Woods furniture",
+      product.slug
+    ],
+    type: "article"
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
