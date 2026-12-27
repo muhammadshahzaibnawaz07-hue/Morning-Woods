@@ -74,7 +74,7 @@ export function ProductForm({
     onNotify("Uploading image…");
     try {
       const prepared = await prepareImageForUpload(file);
-      const uploaded = await uploadImageFile(prepared);
+      const uploaded = await uploadImageFile(prepared, "products");
       setImage(uploaded.url);
       onNotify("Product image uploaded.");
     } catch (error) {
@@ -95,7 +95,7 @@ export function ProductForm({
       const urls: string[] = [];
       for (const file of files.slice(0, Math.max(0, 6 - gallery.length))) {
         const prepared = await prepareImageForUpload(file);
-        const uploaded = await uploadImageFile(prepared);
+        const uploaded = await uploadImageFile(prepared, "products");
         urls.push(uploaded.url);
       }
       setGallery((current) => [...current, ...urls].slice(0, 6));
@@ -268,7 +268,7 @@ export function ProductForm({
               </strong>
               <small id="prod-image-hint">
                 {uploading
-                  ? "Please wait while the image goes to ImgBB."
+                  ? "Please wait while the image uploads."
                   : hasImage
                     ? "Click to replace the current image."
                     : "Click to upload JPG, PNG or WebP · up to 5 MB"}

@@ -38,12 +38,46 @@
 }
 
 .mw-review-admin__filters label,
-.mw-review-admin__form-grid > label {
+.mw-review-admin__form-grid > label,
+.mw-review-admin__image-field > label {
   display: grid;
   gap: 7px;
   color: #514638;
   font-size: 13px;
   font-weight: 600;
+}
+
+.mw-review-admin__image-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+}
+
+.mw-review-admin__image-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border: 1px solid #d6ccbd;
+  border-radius: 3px;
+  background: #fffdf8;
+}
+
+.mw-review-admin__image-preview img {
+  width: 44px;
+  height: 44px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+
+.mw-review-admin__image-preview button {
+  padding: 4px 8px;
+  border: 1px solid #d6ccbd;
+  border-radius: 3px;
+  background: transparent;
+  color: #a22d22;
+  font: 600 11px Arial, sans-serif;
+  cursor: pointer;
 }
 
 .mw-review-admin__filters input,

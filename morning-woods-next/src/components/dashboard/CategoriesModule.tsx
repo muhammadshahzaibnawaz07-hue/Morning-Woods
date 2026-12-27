@@ -45,9 +45,9 @@ export function CategoryForm({
     setUploading(true);
     onNotify("Uploading image…");
     try {
-      // Category thumbnails are small: resize to 400px, then upload to ImgBB.
+      // Category thumbnails are small: resize to 400px, then upload.
       const prepared = await prepareImageForUpload(file, { maxDim: 400, quality: 0.72 });
-      const uploaded = await uploadImageFile(prepared);
+      const uploaded = await uploadImageFile(prepared, "categories");
       setImage(uploaded.url);
       onNotify("Category image uploaded.");
     } catch (error) {

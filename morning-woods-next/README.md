@@ -36,7 +36,8 @@ morning-woods-next/
     lib/
       data/                 products, categories, reviews, reels, media, site, tour (+ repository.ts)
       supabase/             client.ts, server.ts (lazy clients; null until env vars are set)
-      images/               imgbb.ts (upload helper), compress.ts (local dashboard previews)
+      images/               upload-server.ts (Supabase Storage + ImgBB fallback),
+                            imgbb.ts, compress.ts, upload-client.ts
     styles/                 home.css, style.css, site-common.css, reviews.css, reels.css,
                             admin-dashboard.css, reviews-admin.css (from the prototype)
     types/index.ts          shared TypeScript types
@@ -70,15 +71,14 @@ Open http://localhost:3000. The site runs with local seed data and no services.
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | Public read-only key |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only | Admin writes (never expose to the browser) |
-| `NEXT_PUBLIC_IMGBB_API_KEY` | browser | ImgBB uploads (optional) |
-| `IMGBB_API_KEY` | server only | ImgBB uploads (preferred) |
+| `IMGBB_API_KEY` | server only | Optional fallback image host when Supabase Storage is unavailable |
 
 Without these values the site keeps using local data and images. Nothing breaks.
 
 ## Supabase database setup (next step)
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/0001_init.sql` and then `0002_seed.sql` in the Supabase SQL editor
+2. Run the numbered files in `supabase/migrations/` in order in the Supabase SQL editor
    (or with the Supabase CLI: `supabase db push`).
 3. Copy the project URL and keys into `.env.local` (and into Vercel later).
 4. Switch the functions in `src/lib/data/repository.ts` from local seed data to Supabase queries
@@ -92,19 +92,24 @@ Tables: `categories`, `products`, `customer_reviews`, `media`, `reels`, `site_se
 `home_content`, `owner_profiles`. Published rows are readable by the public (RLS policies);
 admin writes go through the service role key or Supabase Auth.
 
-## ImgBB integration setup (next step)
+## Dashboard image uploads
 
-1. Create an ImgBB account and copy the API key into `IMGBB_API_KEY` (server) or
-   `NEXT_PUBLIC_IMGBB_API_KEY`.
-2. Call `uploadImageToImgBB(file)` from `src/lib/images/imgbb.ts` when a dashboard image is
-   uploaded. It is already validated (JPG/PNG/WebP, max 5 MB) and returns `url`, `displayUrl`,
-   `deleteUrl` and `id`.
-3. Store the returned URL in the Supabase column (`image_url`, `customer_image_url`,
-   `furniture_image_url`, `media.url`) and keep the original local path in the `fallback_*` column
-   or `media.url` so the site never shows a broken image.
-4. `next.config.ts` already allows `i.ibb.co` images.
+Product images, category thumbnails, customer profile images, furniture photos and reel posters are
+uploaded through `POST /api/upload` and stored in the public Supabase Storage bucket `images`. No
+ImgBB account is needed — the same Supabase connection used by the dashboard powers image uploads.
 
-Note: local prototype photos stay in `public/photos` and are never replaced.
+1. Run `supabase/migrations/0004_image_storage.sql` in the Supabase SQL editor to create the
+   `images` bucket and its public read policy. (The upload route also creates the bucket
+   automatically on first use when the service role key is available.)
+2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
+   `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (and in your hosting environment).
+3. Optionally set `IMGBB_API_KEY` to enable ImgBB as a fallback if Supabase Storage is
+   unavailable. Images are resized/converted to WebP in the browser before upload
+   (JPG, PNG or WebP, max 5 MB).
+
+Only the hosted URL is saved in Supabase (`image_url`, `customer_image_url`,
+`furniture_image_url`, `poster_url`, etc.). Local prototype photos in `public/photos` are never
+replaced.
 
 ## Dashboard
 
@@ -164,5 +169,5 @@ npm run start      # serves the production build on http://localhost:3000
 
 - Connect Supabase: run migrations, set env vars, replace the local repository functions with
   queries, add Supabase Auth for the dashboard.
-- Connect ImgBB: set the API key, call `uploadImageToImgBB` on uploads, save URLs in Supabase.
+- Optional ImgBB fallback: set `IMGBB_API_KEY` if you want a secondary image host.
 - Optional: re-enable the `/items/itemN.html` → `/products/itemN` redirects if old links exist.

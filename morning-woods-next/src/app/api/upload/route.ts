@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/supabase/auth-server";
-import { uploadImageToImgBB } from "@/lib/images/imgbb";
+import { uploadDashboardImage } from "@/lib/images/upload-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * POST /api/upload
- * Upload one dashboard image to ImgBB. The browser gets back the hosted image URL only.
- * The ImgBB API key stays on the server.
+ * Upload one dashboard image to Supabase Storage (or ImgBB as a fallback).
+ * The browser gets back the hosted image URL only; keys stay on the server.
  */
 export async function POST(request: Request) {
   const user = await getAuthUser();
@@ -31,13 +31,19 @@ export async function POST(request: Request) {
   try {
     const buffer = Buffer.from(await file.arrayBuffer());
     const nameField = form.get("name");
-    const result = await uploadImageToImgBB({
+    const folderField = form.get("folder");
+    const result = await uploadDashboardImage({
       buffer,
       mimeType: file.type,
-      name: typeof nameField === "string" && nameField.trim() ? nameField.trim() : file.name
+      name: typeof nameField === "string" && nameField.trim() ? nameField.trim() : file.name,
+      folder: typeof folderField === "string" ? folderField : undefined
     });
-    const url = result.displayUrl || result.url;
-    return NextResponse.json({ url, displayUrl: url, id: result.id });
+    return NextResponse.json({
+      url: result.url,
+      displayUrl: result.displayUrl,
+      id: result.id,
+      provider: result.provider
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Image upload failed.";
     console.error("Dashboard image upload failed.", message);

@@ -47,7 +47,7 @@ export function ReviewForm({
     onMessage("Uploading image…", false);
     try {
       const prepared = await prepareImageForUpload(file);
-      const uploaded = await uploadImageFile(prepared);
+      const uploaded = await uploadImageFile(prepared, "reviews");
       setter(uploaded.url);
       onMessage("Image uploaded.", false);
     } catch (error) {
@@ -145,26 +145,46 @@ export function ReviewForm({
             onChange={(event) => setReviewText(event.target.value)}
           />
         </label>
-        <label>
-          Customer profile image
-          <input
-            name="customer_image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => void onPickImage(event, setCustomerImage)}
-          />
+        <div className="mw-review-admin__image-field">
+          <label>
+            Customer profile image
+            <input
+              name="customer_image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => void onPickImage(event, setCustomerImage)}
+            />
+          </label>
           <small>JPEG, PNG, or WebP; up to 5 MB.</small>
-        </label>
-        <label>
-          Furniture or project image
-          <input
-            name="furniture_image"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => void onPickImage(event, setFurnitureImage)}
-          />
+          {customerImage && (
+            <div className="mw-review-admin__image-preview">
+              <img src={customerImage} alt="Customer profile preview" />
+              <button type="button" onClick={() => setCustomerImage("")}>
+                Remove image
+              </button>
+            </div>
+          )}
+        </div>
+        <div className="mw-review-admin__image-field">
+          <label>
+            Furniture or project image
+            <input
+              name="furniture_image"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => void onPickImage(event, setFurnitureImage)}
+            />
+          </label>
           <small>JPEG, PNG, or WebP; up to 5 MB.</small>
-        </label>
+          {furnitureImage && (
+            <div className="mw-review-admin__image-preview">
+              <img src={furnitureImage} alt="Furniture preview" />
+              <button type="button" onClick={() => setFurnitureImage("")}>
+                Remove image
+              </button>
+            </div>
+          )}
+        </div>
         <label className="mw-review-admin__check">
           <input
             name="is_featured"

@@ -71,7 +71,7 @@ export function ReelForm({
     onNotify("Uploading poster image…");
     try {
       const prepared = await prepareImageForUpload(file);
-      const uploaded = await uploadImageFile(prepared);
+      const uploaded = await uploadImageFile(prepared, "reels");
       setPoster(uploaded.url);
       onNotify("Poster image uploaded.");
     } catch (error) {

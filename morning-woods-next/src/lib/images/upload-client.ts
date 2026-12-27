@@ -1,16 +1,18 @@
 "use client";
 
-/** Result of a dashboard image upload to ImgBB (through /api/upload). */
+/** Result of a dashboard image upload (through /api/upload). */
 export interface UploadedImage {
   url: string;
   displayUrl: string;
   id: string;
+  provider?: "supabase" | "imgbb";
 }
 
-/** Upload one image file to ImgBB through the server route and get its hosted URL. */
-export async function uploadImageFile(file: File): Promise<UploadedImage> {
+/** Upload one image file through the server route and get its hosted URL. */
+export async function uploadImageFile(file: File, folder?: string): Promise<UploadedImage> {
   const body = new FormData();
   body.append("file", file, file.name || "image.webp");
+  if (folder) body.append("folder", folder);
 
   let response: Response;
   try {
