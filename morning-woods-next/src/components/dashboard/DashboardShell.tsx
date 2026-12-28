@@ -16,14 +16,14 @@ import ProfileModule from "./ProfileModule";
 type ModuleKey = "overview" | "categories" | "products" | "reviews" | "reels" | "media" | "social-links" | "profile";
 
 const MODULES: { key: ModuleKey; label: string; title: string; subtitle: string }[] = [
-  { key: "overview", label: "Overview", title: "Admin Dashboard", subtitle: "A quick look at your catalogue, reviews, reels, and media." },
-  { key: "categories", label: "Categories", title: "Categories", subtitle: "Create and organise the groups for your furniture range." },
-  { key: "products", label: "Products", title: "Products", subtitle: "Add items, ratings, discounts, and choose what visitors see." },
-  { key: "reviews", label: "Reviews", title: "Reviews", subtitle: "Manage the customer stories shown on the public homepage." },
-  { key: "reels", label: "Reels", title: "Reels", subtitle: "Add, edit, and delete the reel videos and topics shown on the homepage." },
-  { key: "media", label: "Media", title: "Media", subtitle: "Browse the images and videos used across the website." },
-  { key: "social-links", label: "Social Links", title: "Social Links", subtitle: "Manage the profile links shown in the footer and Contact page." },
-  { key: "profile", label: "Profile", title: "Profile", subtitle: "Update your display name and check your owner email." }
+  { key: "overview", label: "Overview", title: "Admin Dashboard", subtitle: "" },
+  { key: "categories", label: "Categories", title: "Categories", subtitle: "" },
+  { key: "products", label: "Products", title: "Products", subtitle: "" },
+  { key: "reviews", label: "Reviews", title: "Reviews", subtitle: "" },
+  { key: "reels", label: "Reels", title: "Reels", subtitle: "" },
+  { key: "media", label: "Media", title: "Media", subtitle: "" },
+  { key: "social-links", label: "Social Links", title: "Social Links", subtitle: "" },
+  { key: "profile", label: "Profile", title: "Profile", subtitle: "" }
 ];
 
 const SIDEBAR_ICONS: Record<ModuleKey, React.ReactNode> = {
@@ -279,7 +279,7 @@ export default function DashboardShell() {
             <div className="admin-topbar__titles">
               <p className="admin-topbar__eyebrow">Owner area</p>
               <h1 className="page-title" id="page-title">{current.title}</h1>
-              <p className="page-subtitle" id="page-subtitle">{current.subtitle}</p>
+              {current.subtitle ? <p className="page-subtitle" id="page-subtitle">{current.subtitle}</p> : null}
             </div>
             <div className="admin-topbar__actions">
               <a href="/" className="view-website-btn">

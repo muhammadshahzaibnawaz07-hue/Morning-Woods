@@ -6,7 +6,7 @@ import type { DashboardStore } from "./useDashboardData";
 interface MediaEntry {
   src: string;
   status: "published" | "draft";
-  type: "product" | "category";
+  type: "product" | "category" | "reel";
   isVideo: boolean;
   label: string;
   meta: string;
@@ -14,11 +14,11 @@ interface MediaEntry {
 
 const VIDEO_PATTERN = /\.(mp4|webm|ogg)([?#].*)?$/i;
 
-/** Media Library, built the same way as the prototype: product and category images. */
+/** Media Library: product and category images, plus reels. */
 export default function MediaModule({ store }: { store: DashboardStore }) {
   const { data } = store;
   const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState<"all" | "product" | "category">("all");
+  const [filter, setFilter] = useState<"all" | "product" | "category" | "reel">("all");
 
   const entries = useMemo<MediaEntry[]>(() => {
     const items: MediaEntry[] = [];
@@ -44,13 +44,26 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
         meta: "Category image"
       });
     });
+    data.reels.forEach((reel) => {
+      const src = reel.video || reel.poster;
+      if (!src) return;
+      items.push({
+        src,
+        status: reel.isPublished ? "published" : "draft",
+        type: "reel",
+        isVideo: Boolean(reel.video) || VIDEO_PATTERN.test(src),
+        label: reel.title || "Reel",
+        meta: "Reel"
+      });
+    });
     const seen = new Set<string>();
     return items.filter((item) => {
-      if (seen.has(item.src)) return false;
-      seen.add(item.src);
+      const key = item.type + "::" + item.src;
+      if (seen.has(key)) return false;
+      seen.add(key);
       return true;
     });
-  }, [data.products, data.categories]);
+  }, [data.products, data.categories, data.reels]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -73,9 +86,6 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
         <div className="admin-card__heading">
           <div>
             <h2 className="section-title">Media Library</h2>
-            <p className="section-note">
-              Browse the images used by your products and categories across the website.
-            </p>
           </div>
           <span className="admin-muted" id="media-count-note">{countNote}</span>
         </div>
@@ -146,7 +156,7 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
             />
           </label>
           <div className="media-filters" role="group" aria-label="Filter media">
-            {(["all", "product", "category"] as const).map((key) => (
+            {(["all", "product", "category", "reel"] as const).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -154,14 +164,14 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
                 data-media-filter={key}
                 onClick={() => setFilter(key)}
               >
-                {key === "all" ? "All" : key === "product" ? "Products" : "Categories"}
+                {key === "all" ? "All" : key === "product" ? "Products" : key === "category" ? "Categories" : "Reels"}
               </button>
             ))}
           </div>
         </div>
         <div className="media-grid" id="images-grid">
           {filtered.map((item) => (
-            <figure className="media-card" key={item.src}>
+            <figure className="media-card" key={item.type + "::" + item.src}>
               <div className="media-card__thumb">
                 {item.isVideo ? (
                   <video src={item.src} controls preload="metadata" />
@@ -169,7 +179,7 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
                   <img src={item.src} alt={item.label} loading="lazy" />
                 )}
                 <span className="media-card__tag">
-                  {item.type === "product" ? "Product" : "Category"}
+                  {item.type === "product" ? "Product" : item.type === "category" ? "Category" : "Reel"}
                 </span>
                 <span
                   className={
@@ -188,7 +198,7 @@ export default function MediaModule({ store }: { store: DashboardStore }) {
           ))}
         </div>
         <p className="media-empty" id="media-empty" hidden={filtered.length > 0}>
-          {entries.length ? "No media matches this filter." : "No media yet. Add products or categories to fill the library."}
+          {entries.length ? "No media matches this filter." : "No media yet. Add products, categories, or reels to fill the library."}
         </p>
       </div>
     </section>

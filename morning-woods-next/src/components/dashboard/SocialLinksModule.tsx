@@ -97,10 +97,6 @@ export default function SocialLinksModule({
           <h2 className="section-title">Social Links</h2>
           <span className="admin-muted">Footer &amp; Contact page</span>
         </div>
-        <p className="section-note">
-          Add your official profile URLs. Saved links appear automatically in the website footer and on the Contact
-          page.
-        </p>
         <form id="social-links-form" onSubmit={onSubmit}>
           <div className="form-grid">
             {PLATFORMS.map((platform) => (

@@ -114,7 +114,6 @@ export default function SiteFooter({ settings = defaultSettings }: { settings?: 
               {item.label}
             </Link>
           ))}
-          <Link href="/dashboard">Admin dashboard ↗</Link>
         </div>
 
         <div className="site-footer-contact">

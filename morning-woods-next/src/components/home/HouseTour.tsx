@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { tourPhotos, tourIntro, tourItems, tourMark } from "@/lib/data/tour";
+import { tourPhotos, tourIntro, tourItems } from "@/lib/data/tour";
 import { defaultSettings, whatsappLink } from "@/lib/data/site";
 
 const ANCHORS: [number, number][] = [
@@ -210,9 +210,6 @@ export default function HouseTour() {
             <a href="#track" onClick={onSkipTour}>
               Skip tour ↓
             </a>
-          </div>
-          <div id="tourMark">
-            <img alt="Morning Woods" src={tourMark} />
           </div>
           <div id="tourBar"></div>
         </div>

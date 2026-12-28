@@ -5,6 +5,7 @@ import type { PublishStatus, Reel } from "@/types";
 import type { DashboardStore } from "./useDashboardData";
 import { prepareImageForUpload } from "@/lib/images/compress";
 import { uploadImageFile } from "@/lib/images/upload-client";
+import AdminConfirmDialog from "./AdminConfirmDialog";
 
 interface Props {
   store: DashboardStore;
@@ -245,6 +246,17 @@ export function ReelForm({
 export default function ReelsModule({ store, onEdit, onNotify }: Props) {
   const { data } = store;
   const publishedCount = data.reels.filter((reel) => reel.isPublished).length;
+  const [pendingDelete, setPendingDelete] = useState<Reel | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    const deleted = await store.deleteReel(pendingDelete.id);
+    setDeleting(false);
+    setPendingDelete(null);
+    onNotify(deleted ? "Reel deleted." : "Reel could not be deleted.");
+  }
 
   return (
     <section id="module-reels" className="admin-module active">
@@ -252,9 +264,6 @@ export default function ReelsModule({ store, onEdit, onNotify }: Props) {
         <div className="admin-card__heading">
           <div>
             <h2 className="section-title">Reels</h2>
-            <p className="section-note">
-              Manage the videos and topics shown in the “Inside Morning Woods” reel cards on the homepage.
-            </p>
           </div>
           <div className="admin-heading-actions">
             <span className="admin-muted" id="reels-count-note">{publishedCount} published</span>
@@ -311,13 +320,7 @@ export default function ReelsModule({ store, onEdit, onNotify }: Props) {
                     <button
                       type="button"
                       className="text-action is-danger"
-                      onClick={() => {
-                        if (window.confirm(`Delete the "${reel.title}" reel?`)) {
-                          void store.deleteReel(reel.id).then((deleted) => {
-                            onNotify(deleted ? "Reel deleted." : "Reel could not be deleted.");
-                          });
-                        }
-                      }}
+                      onClick={() => setPendingDelete(reel)}
                     >
                       Delete
                     </button>
@@ -328,6 +331,14 @@ export default function ReelsModule({ store, onEdit, onNotify }: Props) {
           </table>
         </div>
       </div>
+      <AdminConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete reel"
+        message={`Are you sure you want to delete "${pendingDelete?.title || ""}"? This cannot be undone.`}
+        busy={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

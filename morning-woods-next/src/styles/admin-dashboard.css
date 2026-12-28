@@ -446,6 +446,7 @@
   background: var(--mw-surface);
   box-shadow: 0 1px 2px #2f231708, 0 14px 30px -24px #2f231740;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
 }
 
 .admin-dashboard .stat-card::before {
@@ -1081,6 +1082,7 @@
   border: 1px solid var(--mw-line-soft);
   border-radius: 12px;
   background: var(--mw-surface-soft);
+  cursor: pointer;
 }
 
 .admin-dashboard .media-stat-icon {
@@ -1208,6 +1210,7 @@
   background: var(--mw-surface);
   box-shadow: 0 1px 2px #2f231708;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
 }
 
 .admin-dashboard .media-card:hover {
@@ -2369,5 +2372,94 @@
   .admin-toast {
     transition: none !important;
     animation: none !important;
+  }
+}
+
+/* Delete confirmation dialog */
+.admin-dashboard .admin-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.admin-dashboard .admin-confirm__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(43, 34, 24, 0.42);
+}
+.admin-dashboard .admin-confirm__panel {
+  position: relative;
+  width: min(100%, 460px);
+  padding: 28px 28px 24px;
+  border: 1px solid var(--mw-line);
+  border-radius: 18px;
+  background: var(--mw-surface);
+  box-shadow: 0 20px 60px rgba(47, 35, 23, 0.18);
+}
+.admin-dashboard .admin-confirm__eyebrow {
+  margin: 0 0 10px;
+  color: var(--mw-gold-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.admin-dashboard .admin-confirm__title {
+  margin: 0;
+  color: #2d241b;
+  font-size: 28px;
+  line-height: 1.15;
+}
+.admin-dashboard .admin-confirm__message {
+  margin: 12px 0 0;
+  color: var(--mw-muted);
+  font-size: 15px;
+  line-height: 1.7;
+}
+.admin-dashboard .admin-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+.admin-dashboard .admin-confirm__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid #b94a3a;
+  border-radius: 10px;
+  background: #c65343;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+.admin-dashboard .admin-confirm__delete:hover:not(:disabled) {
+  background: #b44839;
+  border-color: #a84032;
+}
+.admin-dashboard .admin-confirm__delete:disabled,
+.admin-dashboard .admin-confirm__actions .btn-outline:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+@media (max-width: 640px) {
+  .admin-dashboard .admin-confirm {
+    padding: 16px;
+  }
+  .admin-dashboard .admin-confirm__panel {
+    padding: 22px 20px 20px;
+  }
+  .admin-dashboard .admin-confirm__actions {
+    flex-direction: column-reverse;
+  }
+  .admin-dashboard .admin-confirm__actions > * {
+    width: 100%;
   }
 }

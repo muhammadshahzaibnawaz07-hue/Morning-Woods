@@ -5,6 +5,7 @@ import type { Category, PublishStatus } from "@/types";
 import type { DashboardStore } from "./useDashboardData";
 import { prepareImageForUpload } from "@/lib/images/compress";
 import { uploadImageFile } from "@/lib/images/upload-client";
+import AdminConfirmDialog from "./AdminConfirmDialog";
 
 interface Props {
   store: DashboardStore;
@@ -193,6 +194,17 @@ export function CategoryForm({
 
 export default function CategoriesModule({ store, onEdit, onNotify }: Props) {
   const { data } = store;
+  const [pendingDelete, setPendingDelete] = useState<Category | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    const deleted = await store.deleteCategory(pendingDelete.id);
+    setDeleting(false);
+    setPendingDelete(null);
+    onNotify(deleted ? "Category deleted." : "Category could not be deleted.");
+  }
 
   function parentName(parentId: string): string {
     if (!parentId) return "Top level";
@@ -254,13 +266,7 @@ export default function CategoriesModule({ store, onEdit, onNotify }: Props) {
                     <button
                       type="button"
                       className="text-action is-danger"
-                      onClick={() => {
-                        if (window.confirm("Delete this category?")) {
-                          void store.deleteCategory(category.id).then((deleted) => {
-                            onNotify(deleted ? "Category deleted." : "Category could not be deleted.");
-                          });
-                        }
-                      }}
+                      onClick={() => setPendingDelete(category)}
                     >
                       Delete
                     </button>
@@ -271,6 +277,14 @@ export default function CategoriesModule({ store, onEdit, onNotify }: Props) {
           </table>
         </div>
       </div>
+      <AdminConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete category"
+        message={`Are you sure you want to delete "${pendingDelete?.name || ""}"? This cannot be undone.`}
+        busy={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

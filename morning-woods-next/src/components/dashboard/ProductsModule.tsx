@@ -5,6 +5,7 @@ import type { Product, PublishStatus } from "@/types";
 import type { DashboardStore } from "./useDashboardData";
 import { formatPrice, prepareImageForUpload } from "@/lib/images/compress";
 import { uploadImageFile } from "@/lib/images/upload-client";
+import AdminConfirmDialog from "./AdminConfirmDialog";
 
 const STAR_PATH = "M10 1.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L10 14.9l-5.2 2.6 1-5.8-4.2-4.1 5.8-.8L10 1.5z";
 
@@ -404,6 +405,17 @@ export function ProductForm({
 
 export default function ProductsModule({ store, onEdit, onNotify }: Props) {
   const { data } = store;
+  const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    const deleted = await store.deleteProduct(pendingDelete.id);
+    setDeleting(false);
+    setPendingDelete(null);
+    onNotify(deleted ? "Product deleted." : "Product could not be deleted.");
+  }
 
   return (
     <section id="module-products" className="admin-module active">
@@ -465,13 +477,7 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
                     <button
                       type="button"
                       className="text-action is-danger"
-                      onClick={() => {
-                        if (window.confirm("Delete this product?")) {
-                          void store.deleteProduct(product.id).then((deleted) => {
-                            onNotify(deleted ? "Product deleted." : "Product could not be deleted.");
-                          });
-                        }
-                      }}
+                      onClick={() => setPendingDelete(product)}
                     >
                       Delete
                     </button>
@@ -482,6 +488,14 @@ export default function ProductsModule({ store, onEdit, onNotify }: Props) {
           </table>
         </div>
       </div>
+      <AdminConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete product"
+        message={`Are you sure you want to delete "${pendingDelete?.name || ""}"? This cannot be undone.`}
+        busy={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }

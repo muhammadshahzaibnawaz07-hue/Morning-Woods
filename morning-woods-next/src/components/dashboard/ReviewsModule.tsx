@@ -5,6 +5,7 @@ import type { CustomerReview, PublishStatus } from "@/types";
 import type { DashboardStore } from "./useDashboardData";
 import { prepareImageForUpload } from "@/lib/images/compress";
 import { uploadImageFile } from "@/lib/images/upload-client";
+import AdminConfirmDialog from "./AdminConfirmDialog";
 
 interface Props {
   store: DashboardStore;
@@ -219,6 +220,17 @@ export default function ReviewsModule({ store, onEdit, message, messageIsError, 
   const [search, setSearch] = useState("");
   const [ratingFilter, setRatingFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<CustomerReview | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    setDeleting(true);
+    const deleted = await store.deleteReview(pendingDelete.id);
+    setDeleting(false);
+    setPendingDelete(null);
+    onMessage(deleted ? "Review deleted." : "Review could not be deleted.", !deleted);
+  }
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -240,7 +252,6 @@ export default function ReviewsModule({ store, onEdit, message, messageIsError, 
           <div>
             <p className="mw-review-admin__eyebrow">Customer stories</p>
             <h2>Reviews</h2>
-            <p>Manage the reviews shown on the public homepage.</p>
           </div>
           <button type="button" className="btn" id="mw-review-add" onClick={() => onEdit(null)}>
             ＋ Add review
@@ -370,12 +381,7 @@ export default function ReviewsModule({ store, onEdit, message, messageIsError, 
                       <button
                         type="button"
                         className="mw-review-admin__text-action is-danger"
-                        onClick={() => {
-                          if (!window.confirm("Delete this review? This cannot be undone.")) return;
-                          void store.deleteReview(review.id).then((deleted) => {
-                            onMessage(deleted ? "Review deleted." : "Review could not be deleted.", !deleted);
-                          });
-                        }}
+                        onClick={() => setPendingDelete(review)}
                       >
                         Delete
                       </button>
@@ -387,6 +393,14 @@ export default function ReviewsModule({ store, onEdit, message, messageIsError, 
           </table>
         </div>
       </div>
+      <AdminConfirmDialog
+        open={pendingDelete !== null}
+        title="Delete review"
+        message={`Are you sure you want to delete the review by "${pendingDelete?.customerName || ""}"? This cannot be undone.`}
+        busy={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => setPendingDelete(null)}
+      />
     </section>
   );
 }
