@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * POST /api/upload
- * Upload one dashboard image to Supabase Storage (or ImgBB as a fallback).
+ * Upload one dashboard image to ImageKit (or Supabase Storage as a fallback).
  * The browser gets back the hosted image URL only; keys stay on the server.
  */
 export async function POST(request: Request) {

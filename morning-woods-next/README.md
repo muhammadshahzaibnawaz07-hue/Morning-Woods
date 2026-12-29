@@ -4,10 +4,9 @@ Next.js (App Router + TypeScript + React) version of the Morning Woods Furniture
 The design, photos, videos, animations, reviews carousel and reels section are ported from the
 prototype in the parent folder. That prototype is untouched.
 
-> Current status: **code migration complete; Supabase and ImgBB are not connected yet.**
-> All pages read local seed data (`src/lib/data`) that matches the prototype content.
-> The dashboard stores edits in the browser. Supabase and ImgBB hook-in points are ready
-> (see "What remains" at the end).
+> Current status: **Supabase is connected to the Morning Woods Database project.**
+> ImageKit is wired in for image uploads and needs its API keys in `.env.local`.
+> When Supabase env values are missing, pages fall back to local seed data.
 
 ## Project structure
 
@@ -36,8 +35,8 @@ morning-woods-next/
     lib/
       data/                 products, categories, reviews, reels, media, site, tour (+ repository.ts)
       supabase/             client.ts, server.ts (lazy clients; null until env vars are set)
-      images/               upload-server.ts (Supabase Storage + ImgBB fallback),
-                            imgbb.ts, compress.ts, upload-client.ts
+      images/               upload-server.ts (ImageKit + Supabase Storage fallback),
+                            imagekit.ts, compress.ts, upload-client.ts
     styles/                 home.css, style.css, site-common.css, reviews.css, reels.css,
                             admin-dashboard.css, reviews-admin.css (from the prototype)
     types/index.ts          shared TypeScript types
@@ -58,7 +57,7 @@ Requirements: Node.js 20 or newer, npm.
 ```bash
 cd morning-woods-next
 npm install
-cp .env.example .env.local   # optional until Supabase / ImgBB are connected
+cp .env.example .env.local   # add Supabase and ImageKit values
 npm run dev
 ```
 
@@ -71,7 +70,9 @@ Open http://localhost:3000. The site runs with local seed data and no services.
 | `NEXT_PUBLIC_SUPABASE_URL` | browser + server | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | browser | Public read-only key |
 | `SUPABASE_SERVICE_ROLE_KEY` | server only | Admin writes (never expose to the browser) |
-| `IMGBB_API_KEY` | server only | Optional fallback image host when Supabase Storage is unavailable |
+| `IMAGEKIT_PRIVATE_KEY` | server only | ImageKit private key that authorizes image uploads |
+| `IMAGEKIT_PUBLIC_KEY` | browser | ImageKit public key (for image URLs/transforms) |
+| `IMAGEKIT_URL_ENDPOINT` | browser + server | ImageKit URL endpoint, e.g. `https://ik.imagekit.io/your_id` |
 
 Without these values the site keeps using local data and images. Nothing breaks.
 
@@ -95,17 +96,17 @@ admin writes go through the service role key or Supabase Auth.
 ## Dashboard image uploads
 
 Product images, category thumbnails, customer profile images, furniture photos and reel posters are
-uploaded through `POST /api/upload` and stored in the public Supabase Storage bucket `images`. No
-ImgBB account is needed — the same Supabase connection used by the dashboard powers image uploads.
+uploaded through `POST /api/upload` and stored in ImageKit. Only the hosted URL is saved in Supabase.
+If ImageKit is not configured, the route falls back to the public Supabase Storage bucket `images`.
 
-1. Run `supabase/migrations/0004_image_storage.sql` in the Supabase SQL editor to create the
-   `images` bucket and its public read policy. (The upload route also creates the bucket
-   automatically on first use when the service role key is available.)
-2. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
+1. In the ImageKit dashboard, open **Developer options → API keys** and copy the Private key,
+   Public key and URL endpoint.
+2. Set `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_PUBLIC_KEY` and `IMAGEKIT_URL_ENDPOINT` in `.env.local`
+   (and in your hosting environment). The private key stays on the server.
+3. Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
    `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (and in your hosting environment).
-3. Optionally set `IMGBB_API_KEY` to enable ImgBB as a fallback if Supabase Storage is
-   unavailable. Images are resized/converted to WebP in the browser before upload
-   (JPG, PNG or WebP, max 5 MB).
+4. Images are resized/converted to WebP in the browser before upload (JPG, PNG or WebP, max 5 MB).
+   The `media` table stores `source = 'imagekit'` with `imagekit_file_id` and `imagekit_file_path`.
 
 Only the hosted URL is saved in Supabase (`image_url`, `customer_image_url`,
 `furniture_image_url`, `poster_url`, etc.). Local prototype photos in `public/photos` are never
@@ -169,5 +170,5 @@ npm run start      # serves the production build on http://localhost:3000
 
 - Connect Supabase: run migrations, set env vars, replace the local repository functions with
   queries, add Supabase Auth for the dashboard.
-- Optional ImgBB fallback: set `IMGBB_API_KEY` if you want a secondary image host.
+- ImageKit: set `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_PUBLIC_KEY` and `IMAGEKIT_URL_ENDPOINT` to enable dashboard image uploads.
 - Optional: re-enable the `/items/itemN.html` → `/products/itemN` redirects if old links exist.

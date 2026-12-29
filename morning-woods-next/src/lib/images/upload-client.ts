@@ -5,7 +5,7 @@ export interface UploadedImage {
   url: string;
   displayUrl: string;
   id: string;
-  provider?: "supabase" | "imgbb";
+  provider?: "supabase" | "imagekit";
 }
 
 /** Upload one image file through the server route and get its hosted URL. */

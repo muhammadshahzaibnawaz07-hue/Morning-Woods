@@ -37,9 +37,6 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
         <img className="mw-login__logo" src="/logo.svg" alt="Morning Woods Furnishers" />
         <p className="mw-login__eyebrow">Owner area</p>
         <h1>Sign in</h1>
-        <p className="mw-login__note">
-          Sign in to manage products, categories, reviews, and website settings.
-        </p>
         <form className="mw-login__form" onSubmit={onSubmit}>
           <label className="mw-login__field">
             Email
@@ -63,6 +60,11 @@ export default function LoginForm({ nextPath }: { nextPath: string }) {
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>
+          <div className="mw-login__row">
+            <a className="mw-login__link" href="/login/forgot-password">
+              Forgot password?
+            </a>
+          </div>
           {error && (
             <p className="mw-login__error" role="alert">
               {error}

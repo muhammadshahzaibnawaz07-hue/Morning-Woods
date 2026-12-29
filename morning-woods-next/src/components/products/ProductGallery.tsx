@@ -9,22 +9,32 @@ interface GalleryView {
   position: string;
 }
 
+const MAX_VIEWS = 3;
+
 function buildViews(image: string, gallery: string[]): GalleryView[] {
-  const unique = Array.from(new Set([image, ...gallery].filter(Boolean)));
-  const views: GalleryView[] = unique.map((src, index) => ({
+  const main = (image || "").trim();
+  const unique = Array.from(
+    new Set([main, ...gallery.map((src) => (src || "").trim())].filter(Boolean))
+  );
+
+  // The product detail page shows exactly three views: the main card image
+  // first, then up to two alternate angles.
+  const views: GalleryView[] = unique.slice(0, MAX_VIEWS).map((src, index) => ({
     src,
     label: index === 0 ? "Front view" : `Angle ${index + 1}`,
     zoom: 1,
     position: "center"
   }));
 
-  // Provide editorial detail crops when only one or two real photographs exist.
+  // When fewer than three real photos exist, add editorial detail crops of the
+  // product's own main image. This keeps every view tied to this product.
   const details: GalleryView[] = [
-    { src: image, label: "Detail view", zoom: 1.55, position: "50% 32%" },
-    { src: image, label: "Close-up", zoom: 1.9, position: "40% 65%" }
+    { src: main, label: "Detail view", zoom: 1.55, position: "50% 32%" },
+    { src: main, label: "Close-up", zoom: 1.9, position: "40% 65%" }
   ];
   for (const detail of details) {
-    if (views.length >= 4) break;
+    if (views.length >= MAX_VIEWS) break;
+    if (!detail.src) break;
     views.push(detail);
   }
   return views;
@@ -49,6 +59,8 @@ export default function ProductGallery({
   function step(direction: number) {
     setActive((index) => (index + direction + views.length) % views.length);
   }
+
+  if (!current) return null;
 
   return (
     <div className="mw-gallery">

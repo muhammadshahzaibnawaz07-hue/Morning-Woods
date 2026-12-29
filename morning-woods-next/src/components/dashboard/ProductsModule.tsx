@@ -94,12 +94,12 @@ export function ProductForm({
     onNotify("Uploading angle images…");
     try {
       const urls: string[] = [];
-      for (const file of files.slice(0, Math.max(0, 6 - gallery.length))) {
+      for (const file of files.slice(0, Math.max(0, 2 - gallery.length))) {
         const prepared = await prepareImageForUpload(file);
         const uploaded = await uploadImageFile(prepared, "products");
         urls.push(uploaded.url);
       }
-      setGallery((current) => [...current, ...urls].slice(0, 6));
+      setGallery((current) => [...current, ...urls].slice(0, 2));
       onNotify("Angle images uploaded.");
     } catch (error) {
       onNotify(error instanceof Error ? error.message : "Could not upload the angle images.");
@@ -301,7 +301,7 @@ export function ProductForm({
         </div>
 
         <div className="form-field form-field--wide">
-          <span className="form-field__label">Additional angle images</span>
+          <span className="form-field__label">Additional angle images (up to 2)</span>
           <div className="gallery-picker">
             {gallery.map((url, index) => (
               <div className="gallery-picker__item" key={url + index}>
@@ -315,7 +315,7 @@ export function ProductForm({
                 </button>
               </div>
             ))}
-            {gallery.length < 6 && (
+            {gallery.length < 2 && (
               <button
                 type="button"
                 className="gallery-picker__add"

@@ -1,14 +1,13 @@
 /**
  * Server-side image upload for dashboard forms.
  *
- * Primary storage is the public Supabase Storage "images" bucket, so uploads work
- * with the same Supabase connection that powers the dashboard. If an ImgBB key is
- * configured and Supabase Storage is unavailable, ImgBB is used as a fallback.
- * The browser only receives the hosted image URL.
+ * Primary storage is ImageKit. If ImageKit is not configured (or fails) and the
+ * Supabase connection is available, the public Supabase Storage "images" bucket
+ * is used as a fallback. The browser only receives the hosted image URL.
  */
 
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { isImgBBConfigured, uploadImageToImgBB } from "./imgbb";
+import { isImageKitConfigured, uploadImageToImageKit } from "./imagekit";
 
 export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -25,7 +24,7 @@ export interface DashboardImageUploadResult {
   url: string;
   displayUrl: string;
   id: string;
-  provider: "supabase" | "imgbb";
+  provider: "imagekit" | "supabase";
 }
 
 function safeFolder(folder?: string): string {
@@ -53,6 +52,27 @@ function validate(input: { buffer: Buffer; mimeType: string }): void {
   if (input.buffer.length > MAX_IMAGE_BYTES) {
     throw new Error("Image must be 5 MB or smaller.");
   }
+}
+
+async function uploadToImageKit(input: {
+  buffer: Buffer;
+  mimeType: string;
+  name?: string;
+  folder?: string;
+}): Promise<DashboardImageUploadResult> {
+  const result = await uploadImageToImageKit({
+    buffer: input.buffer,
+    mimeType: input.mimeType,
+    name: `${safeName(input.name)}.${EXTENSIONS[input.mimeType]}`,
+    folder: safeFolder(input.folder)
+  });
+  const url = result.url || result.displayUrl;
+  return {
+    url,
+    displayUrl: url,
+    id: result.fileId || result.filePath,
+    provider: "imagekit"
+  };
 }
 
 async function uploadToSupabase(input: {
@@ -99,21 +119,6 @@ async function uploadToSupabase(input: {
   };
 }
 
-async function uploadToImgBB(input: {
-  buffer: Buffer;
-  mimeType: string;
-  name?: string;
-}): Promise<DashboardImageUploadResult> {
-  const result = await uploadImageToImgBB(input);
-  const url = result.displayUrl || result.url;
-  return {
-    url,
-    displayUrl: url,
-    id: result.id,
-    provider: "imgbb"
-  };
-}
-
 /** Upload one validated dashboard image and return its public URL. */
 export async function uploadDashboardImage(input: {
   buffer: Buffer;
@@ -125,18 +130,18 @@ export async function uploadDashboardImage(input: {
 
   const errors: string[] = [];
 
+  if (isImageKitConfigured()) {
+    try {
+      return await uploadToImageKit(input);
+    } catch (error) {
+      errors.push(error instanceof Error ? error.message : "ImageKit upload failed.");
+    }
+  }
+
   try {
     return await uploadToSupabase(input);
   } catch (error) {
     errors.push(error instanceof Error ? error.message : "Supabase Storage upload failed.");
-  }
-
-  if (isImgBBConfigured()) {
-    try {
-      return await uploadToImgBB(input);
-    } catch (error) {
-      errors.push(error instanceof Error ? error.message : "ImgBB upload failed.");
-    }
   }
 
   throw new Error("Image upload failed. " + errors.join(" "));

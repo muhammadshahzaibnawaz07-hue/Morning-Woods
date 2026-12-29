@@ -4,10 +4,16 @@ function priceLabel(value: number | null): string {
   return value === null ? "Price on request" : "PKR " + value.toLocaleString("en-US");
 }
 
-/** Full-resolution companion photo for a prototype embedded photo, when available. */
+/**
+ * Full-resolution companion photo for a prototype embedded photo, when it
+ * shows the same product. Some /photos/N.jpg files are a different product,
+ * so only verified photo numbers are used as extra angles.
+ */
+const MATCHING_COMPANION_PHOTOS = new Set(["1", "2", "3", "5", "6", "8", "13", "14", "15"]);
+
 function companionPhoto(image: string): string[] {
   const match = image.match(/\/photos\/embed\/photos(\d+)\./);
-  if (!match) return [];
+  if (!match || !MATCHING_COMPANION_PHOTOS.has(match[1])) return [];
   return [`/photos/${match[1]}.jpg`];
 }
 

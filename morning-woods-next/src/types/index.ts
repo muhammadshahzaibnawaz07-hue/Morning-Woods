@@ -71,7 +71,7 @@ export interface MediaItem {
   name: string;
   url: string;
   kind: MediaKind;
-  source: "local" | "imgbb";
+  source: "local" | "imagekit";
   createdAt: string;
 }
 

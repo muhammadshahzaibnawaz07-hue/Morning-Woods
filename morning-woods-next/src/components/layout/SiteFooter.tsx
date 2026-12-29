@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { defaultSettings, navigation } from "@/lib/data/site";
+import {
+  DEFAULT_WHATSAPP_NUMBER,
+  defaultSettings,
+  navigation,
+  normalizeWhatsAppNumber
+} from "@/lib/data/site";
 import type { SiteSettings } from "@/types";
 
 const socialMeta: { key: keyof SiteSettings["socials"]; label: string; hosts: string[] }[] = [
@@ -71,7 +76,8 @@ function SocialIcon({ name }: { name: string }) {
 
 export default function SiteFooter({ settings = defaultSettings }: { settings?: SiteSettings }) {
   const phone = digits(settings.phone);
-  const whatsapp = digits(settings.whatsapp);
+  const whatsappText = settings.whatsapp.trim() || DEFAULT_WHATSAPP_NUMBER;
+  const whatsapp = normalizeWhatsAppNumber(whatsappText);
   const email = settings.email.trim();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const address = settings.address.trim();
@@ -121,7 +127,7 @@ export default function SiteFooter({ settings = defaultSettings }: { settings?: 
           {phone && <a href={"tel:+" + phone}>{settings.phone.trim()}</a>}
           {whatsapp && (
             <a href={"https://wa.me/" + whatsapp} target="_blank" rel="noopener noreferrer">
-              WhatsApp {settings.whatsapp.trim()}
+              WhatsApp {whatsappText}
             </a>
           )}
           {email && emailValid && <a href={"mailto:" + email}>{email}</a>}

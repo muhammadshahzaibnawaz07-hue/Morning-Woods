@@ -128,6 +128,72 @@
   cursor: default;
 }
 
+.mw-login__row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -6px;
+}
+
+.mw-login__link {
+  color: var(--mw-brown-soft);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.mw-login__link:hover {
+  color: var(--mw-heading);
+  text-decoration: underline;
+}
+
+.mw-login__success {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border: 1px solid #cfe0c8;
+  border-radius: 10px;
+  background: #f0f7ed;
+  color: #2f5a2a;
+  font-size: 13px;
+}
+
+.mw-login__field input.mw-login__code {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+}
+
+.mw-login__resend-row {
+  margin: 16px 0 0;
+  color: var(--mw-muted);
+  font-size: 13px;
+}
+
+.mw-login__resend {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mw-brown-soft);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mw-login__resend:hover:not(:disabled) {
+  color: var(--mw-heading);
+}
+
+.mw-login__resend:disabled {
+  opacity: 0.65;
+  cursor: default;
+  text-decoration: none;
+}
+
+.mw-login__submit--link {
+  display: block;
+  margin-top: 0;
+  text-align: center;
+  text-decoration: none;
+}
+
 .mw-login__back {
   display: inline-block;
   margin-top: 20px;
