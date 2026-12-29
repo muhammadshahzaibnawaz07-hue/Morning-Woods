@@ -79,6 +79,36 @@
   font-weight: 600;
 }
 
+.mw-login__password {
+  position: relative;
+  display: block;
+}
+
+.mw-login__password input {
+  padding-right: 64px;
+}
+
+.mw-login__toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mw-brown-soft);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mw-login__toggle:hover {
+  color: var(--mw-heading);
+  background: var(--mw-cream);
+}
+
 .mw-login__field input {
   width: 100%;
   padding: 11px 12px;
