@@ -7,7 +7,7 @@ export const DEFAULT_ADMIN_EMAIL = "morningwoodsfurniture@gmail.com";
  * Fixed email address that receives the 6-digit password reset (OTP) code.
  * This can be different from the sign-in email. The client never types an email.
  */
-export const DEFAULT_RESET_EMAIL = "muhammadshahzaibnawaz5@gmail.com";
+export const DEFAULT_RESET_EMAIL = "morningwoodsfurniture@gmail.com";
 
 export function getAdminEmail(): string {
   return (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
